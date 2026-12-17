@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // ---------- text -> words -> phonemes -> timed, pitched segments ----------
-const PH="AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH UH UW V W Y Z ZH".split(" ");
-const VOWELS=new Set("AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split(" "));
+const PH="AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH UH UW V W Y Z ZH EE OO UE OE AN RR RZ GH BH X".split(" ");
+const VOWELS=new Set("AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW EE OO UE OE AN".split(" "));
 const FUNC=new Set("a an the of to in on at by for from with and or but nor so as is am are was were be been it its he she we you i me him her us them they this that these those his my your our their do does did have has had will would can could shall should may might must not if than then there".split(" "));
 let DICT=new Map();
 function loadDict(csv){const m=new Map();let i=csv.indexOf("\n")+1;while(i<csv.length){let e=csv.indexOf("\n",i);if(e<0)e=csv.length;const c=csv.indexOf(",",i);if(c>0&&c<e)m.set(csv.slice(i,c),csv.slice(c+1,e));i=e+1}DICT=m;return m.size}
@@ -64,10 +64,25 @@ function otWord(s){const ph=[...s].map(c=>({p:OTS[(c.charCodeAt(0)-0xe100)>>3],s
 // i and u before a vowel become y and w, doubled consonants are said once, and the last syllable but one is stressed.
 const RUL="abcdefgiklmnorstuMisaka",RUP={a:"AA",b:"B",c:"K",d:"D",e:"EH",f:"F",g:"G",i:"IY",k:"K",l:"L",m:"M",n:"N",o:"OW",r:"R",s:"S",t:"T",u:"UW",M:"M"},isRu=s=>/^[\ue1b0-\ue1c6]+$/.test(s);
 function ruWord(s){const c=[...s].map(x=>RUL[x.charCodeAt(0)-0xe1b0]),V=x=>x&&"aeiou".includes(x),ph=[];c.forEach((x,i)=>{let p=RUP[x];if((x==="i"||x==="u")&&V(c[i+1])&&(!i||V(c[i-1])&&!/^[YW]$/.test(ph[ph.length-1].p)))p=x==="i"?"Y":"W";if(ph.length&&ph[ph.length-1].p===p&&!VOWELS.has(p))return;ph.push({p,st:0})});const v=ph.filter(x=>VOWELS.has(x.p));v.forEach((x,i)=>x.st=i===Math.max(0,v.length-2)?1:2);if(!v.length)ph.splice(1,0,{p:"AH",st:1});return ph}
+// Real runes, read the Norse way. Sounds shift with their neighbours as they did in speech:
+// f and th soften between vowels, g b d soften after vowels in the oldest runes, k t b turn to g d b after a nasal,
+// i and u before a vowel glide. The first syllable is stressed. A mark U+E1D0+k after a rune picks its k-th other sound.
+const isNorse=s=>/^[\u16a0-\u16f8\ue1d0-\ue1d7]+$/.test(s);
+function norseWord(s,age){age=age||runeAge(s);const r=[];for(const c of s){const k=c.charCodeAt(0)-0xe1d0;if(k>=0){if(r.length)r[r.length-1].k=k}else if(RUNES[c])r.push({c,k:0})}
+ const base=x=>x?x.k?RUNES[x.c].s[x.k]||RUNES[x.c].s[0]:runeSays(x.c,age)[1]:"",V=x=>VOWELS.has(base(x)),nas=x=>/^(N|NG|M)$/.test(base(x)),old=age==="eld",ph=[];
+ r.forEach((x,i)=>{const a=r[i-1],b=r[i+1],v=V(a),w=V(b);let p=base(x);
+  if(p==="@"){for(const q of norseSpelling(RUNES[x.c].n))ph.push({p:q,st:0});return}if(p==="_")return;
+  if(!x.k){if(p==="F"&&v&&w&&!old)p="V";else if(p==="TH"&&v&&(w||!b)&&!old)p="DH";else if(p==="TH"&&v&&b&&!old&&/^(RR|RZ|L|M|N)$/.test(base(b)))p="DH";
+   else if(old&&p==="G"&&a&&!nas(a))p="GH";else if(old&&p==="B"&&a&&!nas(a))p="BH";else if(old&&p==="D"&&a&&!nas(a)&&base(a)!=="L")p="DH";
+   else if(!old&&p==="K"&&nas(a))p="G";else if(!old&&p==="T"&&base(a)==="N")p="D";
+   else if(p==="N"&&/^(K|G)$/.test(base(b)))p="NG";
+   else if((p==="UW"||p==="IY")&&w&&(!a||v&&!/^[YW]$/.test(ph[ph.length-1]?.p)))p=p==="UW"?"W":"Y"}
+  for(const q of p.split("_")){if(ph.length&&ph[ph.length-1].p===q)continue;ph.push({p:q,st:0})}});
+ let n=0;for(const x of ph)if(VOWELS.has(x.p))x.st=n++?2:1;if(!n&&ph.length)ph.splice(1,0,{p:"AH",st:1});return ph}
 // words: [{text,ph,src,pause,end}]
 function analyze(text,over={}){
- const out=[];const parts=text.replace(/[\u3001\uff0c]/g,", ").replace(/[\u3002\uff0e]/g,". ").replace(/\uff1f/g,"? ").replace(/\uff01/g,"! ").split(/(\[\[[^\]]*\]\]|[\u3041-\u3096\u30a1-\u30fc]+|[\ue100-\ue1a7]+|[\ue1b0-\ue1c6]+)/);
- for(const part of parts){if(isOt(part)||isRu(part)){const ru=isRu(part);const o=over[part];out.push({text:part,ph:o?parseArp(o):ru?ruWord(part):otWord(part),src:o?"your edit":ru?"Verne's parchment":"the 1832 table",end:""});continue}if(isKana(part)){const ph=morae(part).flatMap(m=>m.ph);if(ph.length)out.push({text:part,ph,src:"kana",end:""});continue}const m=/^\[\[([^\]]*)\]\]$/.exec(part);
+ const out=[];const parts=text.replace(/[\u16eb\u16ec]/g," ").replace(/\u16ed/g,". ").replace(/[\u3001\uff0c]/g,", ").replace(/[\u3002\uff0e]/g,". ").replace(/\uff1f/g,"? ").replace(/\uff01/g,"! ").split(/(\[\[[^\]]*\]\]|[\u3041-\u3096\u30a1-\u30fc]+|[\ue100-\ue1a7]+|[\ue1b0-\ue1c6]+|[\u16a0-\u16f8\ue1d0-\ue1d7]+)/);
+ const age=runeAge(text);for(const part of parts){if(isNorse(part)){const o=over[part],ph=o?parseArp(o):norseWord(part,age);if(ph.length)out.push({text:part,ph,src:o?"your edit":"runes",end:""});continue}if(isOt(part)||isRu(part)){const ru=isRu(part);const o=over[part];out.push({text:part,ph:o?parseArp(o):ru?over["@ru"]==="la"?ruWord(part):norseWord([...part].map(x=>VERNE_NORSE[x.charCodeAt(0)-0xe1b0]).join(""),"verne"):otWord(part),src:o?"your edit":ru?"Verne's parchment":"the 1832 table",end:""});continue}if(isKana(part)){const ph=morae(part).flatMap(m=>m.ph);if(ph.length)out.push({text:part,ph,src:"kana",end:""});continue}const m=/^\[\[([^\]]*)\]\]$/.exec(part);
   if(m){const ph=parseArp(m[1]);if(ph.length)out.push({text:"[["+m[1].trim()+"]]",ph,src:"typed phonemes",end:""});continue}
   const t=normalize(part);const re=/[A-Za-z']+|[.!?]+|[,;:()\n]|"/g;let x;
   while(x=re.exec(t)){const w=x[0];if(/[A-Za-z]/.test(w)){const c=w.replace(/^'+|'+$/g,m=>"");if(!c)continue;const k=c.toLowerCase();const o=over[k];const p=o?{ph:parseArp(o),src:"your edit"}:pronounce(c);if(p.ph.length)out.push({text:k,...p,end:""})}
@@ -75,7 +90,7 @@ function analyze(text,over={}){
  for(let i=0;i<out.length;i++){const w=out[i],n=out[i+1];if(w.text==="the"&&n&&VOWELS.has(n.ph[0].p)&&w.src==="dictionary")w.ph=parseArp("DH IY0");if(w.text==="a"&&w.src==="dictionary")w.ph=parseArp("AH0");w.func=FUNC.has(w.text)}
  if(out.length&&!out[out.length-1].end)out[out.length-1].end=".";return out}
 // inherent / minimum durations in ms
-const DUR={AA:[230,90],AE:[220,80],AH:[135,55],AO:[235,95],AW:[250,100],AY:[245,120],B:[80,60],CH:[110,75],D:[70,50],DH:[50,30],EH:[150,65],ER:[180,75],EY:[190,90],F:[105,75],G:[80,60],HH:[75,30],IH:[130,50],IY:[160,60],JH:[95,70],K:[90,60],L:[75,40],M:[75,55],N:[65,45],NG:[90,55],OW:[210,85],OY:[270,140],P:[95,60],R:[80,40],S:[115,70],SH:[120,80],T:[80,50],TH:[95,60],UH:[145,60],UW:[190,70],V:[65,45],W:[75,50],Y:[60,40],Z:[85,50],ZH:[80,50]};
+const DUR={AA:[230,90],AE:[220,80],AH:[135,55],AO:[235,95],AW:[250,100],AY:[245,120],B:[80,60],CH:[110,75],D:[70,50],DH:[50,30],EH:[150,65],ER:[180,75],EY:[190,90],F:[105,75],G:[80,60],HH:[75,30],IH:[130,50],IY:[160,60],JH:[95,70],K:[90,60],L:[75,40],M:[75,55],N:[65,45],NG:[90,55],OW:[210,85],OY:[270,140],P:[95,60],R:[80,40],S:[115,70],SH:[120,80],T:[80,50],TH:[95,60],UH:[145,60],UW:[190,70],V:[65,45],W:[75,50],Y:[60,40],Z:[85,50],ZH:[80,50],EE:[180,80],OO:[190,80],UE:[170,70],OE:[180,80],AN:[220,90],RR:[95,75],RZ:[100,80],GH:[80,55],BH:[75,50],X:[110,75]};
 function segments(words,c){
  const segs=[];let syl=0;const rate=c.rate||1;
  words.forEach((w,wi)=>{const ph=w.ph;const lastV=ph.map(x=>VOWELS.has(x.p)).lastIndexOf(true);const nV=ph.filter(x=>VOWELS.has(x.p)).length;

@@ -12,6 +12,7 @@ It includes work by other people, which keeps its own licence:
 | **Saira** typefaces | `ui/*.woff2` | SIL Open Font License 1.1, `ui/OFL.txt` |
 | **Letters of Otolum**, redrawn from C. S. Rafinesque's table of 1832 | `web/otolum/` | the original is public domain; the redrawing is AGPL like the rest |
 | **Runes** of the parchment in Jules Verne's novel of 1864, redrawn | `web/otolum/` | the same |
+| **Noto Sans Runic** typeface, also merged into `otolum.woff2` | `web/otolum/*.woff2` | SIL Open Font License 1.1, `web/otolum/noto-runic-OFL.txt` |
 | **JUCE 8**, with the VST3 and Audio Unit kits inside it | downloaded at build time | AGPLv3 or the JUCE licence; its own list is in JUCE's `LICENSE.md` |
 | **WebView2** loader, Windows only | downloaded at build time | Microsoft's licence in that package |
 

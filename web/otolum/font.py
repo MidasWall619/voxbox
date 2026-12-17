@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# The font this makes also contains Noto Sans Runic, so the font file itself is under the SIL Open Font License 1.1.
 """Draws the 46 "Letters of Otolum" and the 18 runes of Verne's parchment, and packs them into a small web font.
 Redrawn by hand from column 3 of C. S. Rafinesque, "Tabular View of the Compared Atlantic Alphabets & Glyphs of
 Africa and America", Philadelphia 1832 (public domain). The runes follow the cryptogram printed in Jules Verne, Voyage au centre de la Terre, Paris, Hetzel, 1864, first printing, p. 12 (public domain).\nScan: Bibliotheque nationale de France, bpt6k1340157. r_odd is the one misshapen rune on that page; the key on p. 15 makes it an a.
@@ -88,7 +89,15 @@ if __name__=='__main__':
     for s,c in enumerate(SO):
         for i in range(len(F[c])): cmap[0xE100+s*8+i]=f'{c}{i+1}'
     for i,(n,g) in enumerate([*[(f'r_{c}',RU[c]) for c in RO],*[(f'R_{c}',CAPS[c]) for c in 'ISAK'],('r_odd',mir(RU['u']))]): names.append(n); gl[n]=glyph(g); cmap[0xE1B0+i]=n
+    for k in range(1,8): gl[f'alt{k}']=glyph(affinity.translate(Point(0,0).buffer(7),-60,112)); names.append(f'alt{k}'); cmap[0xE1D0+k]=f'alt{k}'
+    # the real runes, U+16A0-16F8, from Noto Sans Runic
+    from fontTools.ttLib import TTFont
+    noto=TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)),'noto-runic.woff2')); gs=noto.getGlyphSet(); wide={}
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    for u,g in noto.getBestCmap().items():
+        if 0x16a0<=u<=0x16f8:
+            n=f'u{u:X}'; pen=TTGlyphPen(None); rec=DecomposingRecordingPen(gs); gs[g].draw(rec); rec.replay(pen); gl[n]=pen.glyph(); names.append(n); cmap[u]=n; wide[n]=gs[g].width
     fb=FontBuilder(1000,isTTF=True); fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(gl)
-    fb.setupHorizontalMetrics({n:(960 if n!='.notdef' else 500,gl[n].xMin if hasattr(gl[n],'xMin') else 0) for n in names}); fb.setupHorizontalHeader(ascent=820,descent=-180)
+    fb.setupHorizontalMetrics({n:(wide[n] if n in wide else 0 if n.startswith('alt') else 960 if n!='.notdef' else 500,gl[n].xMin if hasattr(gl[n],'xMin') else 0) for n in names}); fb.setupHorizontalHeader(ascent=820,descent=-180)
     fb.setupNameTable(dict(familyName='VoxBox Old Letters',styleName='Regular')); fb.setupOS2(sTypoAscender=820,sTypoDescender=-180,usWinAscent=820,usWinDescent=180); fb.setupPost()
     d=os.path.dirname(os.path.abspath(__file__)); fb.font.flavor='woff2'; fb.save(d+'/otolum.woff2'); print(os.path.getsize(d+'/otolum.woff2'),'bytes',len(cmap),'codes')

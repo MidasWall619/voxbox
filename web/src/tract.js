@@ -5,10 +5,10 @@ const VT={IY:[280,2250,2950],IH:[400,1920,2560],EH:[540,1780,2500],AE:[670,1700,
  EY:[480,1900,2520,320,2230,2760],OW:[550,1030,2400,400,820,2350],AY:[700,1180,2500,380,2020,2600],AW:[690,1250,2480,400,900,2350],OY:[540,860,2450,370,1980,2560],
  W:[290,650,2250],Y:[260,2200,3000],R:[330,1120,1450],L:[350,1020,2850],M:[260,1000,2200],N:[260,1650,2600],NG:[260,2150,2650],
  F:[320,1100,2100],V:[240,1100,2100],TH:[320,1350,2550],DH:[270,1350,2550],S:[310,1500,2600],Z:[250,1500,2600],SH:[290,1850,2600],ZH:[260,1850,2600],
- P:[300,900,2150],B:[200,900,2150],T:[320,1750,2650],D:[210,1700,2650],K:[300,1950,2450],G:[210,1950,2450],CH:[290,1850,2650],JH:[220,1850,2650],HH:[500,1500,2500]};
-const FR={F:[3600,5000,.16],V:[3600,5000,.06],TH:[4200,4500,.13],DH:[4200,4500,.05],S:[4700,900,.62],Z:[4700,900,.32],SH:[2900,900,.62],ZH:[2900,900,.32],P:[900,1600,.35],B:[900,1600,.2],T:[4000,1500,.6],D:[4000,1500,.35],K:[1900,500,.6],G:[1900,500,.35],CH:[2900,900,.65],JH:[2900,900,.45]};
-const NAS=new Set(["M","N","NG"]),STOP=new Set(["P","T","K","B","D","G","CH","JH"]),VL=new Set(["P","T","K","CH","F","TH","S","SH","HH"]);
-const AMP={AA:1,AE:1,AH:.95,AO:.95,AW:1,AY:1,EH:.95,ER:.85,EY:.95,IH:.85,IY:.8,OW:.9,OY:.95,UH:.85,UW:.75,W:.6,Y:.6,R:.65,L:.65,M:.6,N:.6,NG:.6,V:.4,DH:.4,Z:.32,ZH:.32,B:.12,D:.12,G:.12,JH:.1};
+ P:[300,900,2150],B:[200,900,2150],T:[320,1750,2650],D:[210,1700,2650],K:[300,1950,2450],G:[210,1950,2450],CH:[290,1850,2650],JH:[220,1850,2650],HH:[500,1500,2500],EE:[410,2080,2650],OO:[430,780,2450],UE:[280,1880,2150],OE:[410,1580,2200],AN:[680,1080,2450],RR:[420,1350,2350],RZ:[340,1750,2500],GH:[300,1350,2350],BH:[250,900,2150],X:[420,1450,2400]};
+const FR={F:[3600,5000,.16],V:[3600,5000,.06],TH:[4200,4500,.13],DH:[4200,4500,.05],S:[4700,900,.62],Z:[4700,900,.32],SH:[2900,900,.62],ZH:[2900,900,.32],P:[900,1600,.35],B:[900,1600,.2],T:[4000,1500,.6],D:[4000,1500,.35],K:[1900,500,.6],G:[1900,500,.35],CH:[2900,900,.65],JH:[2900,900,.45],RZ:[3100,1300,.16],GH:[1500,700,.1],BH:[1300,2200,.04],X:[1550,750,.42]};
+const NAS=new Set(["M","N","NG","AN"]),STOP=new Set(["P","T","K","B","D","G","CH","JH"]),VL=new Set(["P","T","K","CH","F","TH","S","SH","HH","X"]);
+const AMP={AA:1,AE:1,AH:.95,AO:.95,AW:1,AY:1,EH:.95,ER:.85,EY:.95,IH:.85,IY:.8,OW:.9,OY:.95,UH:.85,UW:.75,W:.6,Y:.6,R:.65,L:.65,M:.6,N:.6,NG:.6,V:.4,DH:.4,Z:.32,ZH:.32,B:.12,D:.12,G:.12,JH:.1,EE:.9,OO:.9,UE:.8,OE:.9,AN:.95,RR:.7,RZ:.6,GH:.45,BH:.42};
 function target(s,u,nx,pv){ // u: 0..1 inside segment
  const p=s.p==="AH"&&!s.st?"AX":s.p;const v=VT[p];if(!v)return null;let f=v.length>3?(()=>{const k=s.sing&&s.dur>260?Math.min(1,Math.max(0,(u*s.dur-(s.dur-170))/140)):Math.min(1,Math.max(0,(u-.25)/.55));const e=k*k*(3-2*k);return[v[0]+(v[3]-v[0])*e,v[1]+(v[4]-v[1])*e,v[2]+(v[5]-v[2])*e]})():v.slice(0,3);
  if(s.p==="HH"){const n=nx&&VT[nx.p];if(n)f=n.slice(0,3)}
@@ -17,11 +17,12 @@ function target(s,u,nx,pv){ // u: 0..1 inside segment
 // build track: arrays of frames each 5ms {f0,av,ah,af,fc,fb,F[4],B[4]}
 function track(S,f0,c){
  const N=f0.length,T=[];const segs=S.segs;const TR=i=>(c.tract||1)*(c.at?.gen?c.at.gen(i):1),smooth=(c.smooth??1);let si=0;
- const trans=(a,b)=>{if(!a||!b||a.p==="_"||b.p==="_")return 12;const A=VOWELS.has(a.p),B=VOWELS.has(b.p);if(A&&B)return 45;if(NAS.has(a.p)||NAS.has(b.p))return 22;if(["W","Y","R","L"].includes(a.p)||["W","Y","R","L"].includes(b.p))return 40;return 28};
+ const trans=(a,b)=>{if(!a||!b||a.p==="_"||b.p==="_")return 12;const A=VOWELS.has(a.p),B=VOWELS.has(b.p);if(A&&B)return 45;if(NAS.has(a.p)||NAS.has(b.p))return 22;if(["W","Y","R","L","RR","RZ","GH"].includes(a.p)||["W","Y","R","L","RR","RZ","GH"].includes(b.p))return 40;return 28};
  const raw=[];
  for(let i=0;i<N;i++){const t=i*5;while(si<segs.length-1&&t>=segs[si].t+segs[si].dur)si++;const s=segs[si],nx=segs[si+1],pv=segs[si-1];const u=Math.min(1,(t-s.t)/s.dur);
   let av=0,ah=0,af=0,fc=3000,fb=2000,nas=NAS.has(s.p)?1:0;const ms=t-s.t,left=s.t+s.dur-t;
   if(s.p!=="_"){const fr=FR[s.p];av=VL.has(s.p)?0:AMP[s.p]||.5;if(VOWELS.has(s.p))av*=.78+.22*s.st;
+   if(s.p==="RR"||s.p==="RZ"){const k=(ms%38)/38;if(ms>10&&k>.32&&k<.72)av*=s.p==="RR"?.12:.35} // the tongue taps about 26 times a second
    if(STOP.has(s.p)){const asp=VL.has(s.p);const af_=s.p==="CH"||s.p==="JH";const rel=af_?s.dur*.45:Math.max(s.dur*.5,s.dur-(asp?(nx&&nx.p!=="_"&&!(pv&&pv.p==="S")?42:30):15));
      fc=fr[0];fb=fr[1];if(s.p==="K"||s.p==="G"){const f=target(s,u,nx,pv);fc=f[1]*1.05}
      if(ms<rel){av=asp?0:AMP[s.p]}else{const r=ms-rel;if(af_){af=fr[2];av=0}else{af=fr[2]*Math.exp(-r/(asp?11:7));ah=asp?.28*Math.min(1,r/12):0;av=asp?0:r>8?.3:.1}}}
