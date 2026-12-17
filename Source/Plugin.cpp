@@ -50,6 +50,17 @@ struct DragStrip : juce::Component
     juce::MouseCursor getMouseCursor() override { return juce::MouseCursor::DraggingHandCursor; }
 };
 
+// Set VOXBOX_LOG to a file name to record what the window is doing, for bug reports. Off otherwise.
+static void note (const juce::String& m) { static const juce::String f = juce::SystemStats::getEnvironmentVariable ("VOXBOX_LOG", {}); if (f.isNotEmpty()) juce::File (f).appendText (juce::String (juce::Time::getMillisecondCounter() % 1000000) + "  " + m + "\n"); }
+static bool noting() { return juce::SystemStats::getEnvironmentVariable ("VOXBOX_LOG", {}).isNotEmpty(); }
+
+struct VoxWeb : juce::WebBrowserComponent
+{
+    using WebBrowserComponent::WebBrowserComponent;
+    void pageFinishedLoading (const juce::String& u) override { note ("page loaded " + u); }
+    bool pageLoadHadNetworkError (const juce::String& e) override { note ("page error " + e); return true; }
+};
+
 class VoxEditor : public juce::AudioProcessorEditor, juce::Timer
 {
     using WB = juce::WebBrowserComponent; using Args = const juce::Array<juce::var>&; using Done = WB::NativeFunctionCompletion;
@@ -57,26 +68,33 @@ public:
     explicit VoxEditor (VoxProcessor& p) : AudioProcessorEditor (p), proc (p), web (options())
     {
         addAndMakeVisible (web); strip.make = [this] { return tempWav(); }; addChildComponent (strip); strip.setVisible (! VoxProcessor::isStandalone());
-        setResizable (true, true); setResizeLimits (420, 480, 2400, 1800); setSize (1180, 900); web.goToURL (WB::getResourceProviderRoot()); startTimerHz (30);
+        setResizable (true, true); setResizeLimits (420, 480, 2400, 1800); setSize (1180, 900); note ("web view supported: " + juce::String ((int) WB::areOptionsSupported (options())));
+        web.goToURL (WB::getResourceProviderRoot()); startTimerHz (30);
+       #if JUCE_WINDOWS
+        if (! WB::areOptionsSupported (options())) { missing.setText ("VoxBox needs Microsoft's free WebView2 Runtime to show its window.\nInstall it from Microsoft, then open VoxBox again.", juce::dontSendNotification); missing.setJustificationType (juce::Justification::centred); missing.setColour (juce::Label::backgroundColourId, juce::Colour (0xfff2552c)); addAndMakeVisible (missing); resized(); }
+       #endif
     }
     ~VoxEditor() override { stopTimer(); proc.engine.stopPreview(); proc.engine.capture = false; }
-    void resized() override { auto r = getLocalBounds(); if (strip.isVisible()) strip.setBounds (r.removeFromBottom (36)); web.setBounds (r); }
+    void resized() override { auto r = getLocalBounds(); if (strip.isVisible()) strip.setBounds (r.removeFromBottom (36)); web.setBounds (r); missing.setBounds (r); }
 
 private:
     WB::Options options()
     {
         auto& e = proc.engine;
-        return WB::Options{}
+        auto o = WB::Options{};
+        if (noting()) o = o.withUserScript ("addEventListener('error',e=>__JUCE__.backend.emitEvent('vbLog','script error '+(e.message||e.target?.src||e.type)),true);addEventListener('unhandledrejection',e=>__JUCE__.backend.emitEvent('vbLog','rejected '+e.reason));")
+                         .withEventListener ("vbLog", [] (juce::var v) { note (v.toString()); });
+        return o
             .withBackend (WB::Options::Backend::webview2)
             .withWinWebView2Options (WB::Options::WinWebView2{}.withUserDataFolder (juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("VoxBoxWebView")).withBackgroundColour (juce::Colour (0xfff2552c)))
             .withKeepPageLoadedWhenBrowserIsHidden()
             .withNativeIntegrationEnabled()
             .withResourceProvider ([] (const juce::String& url) { return resource (url); })
-            .withNativeFunction ("vbInit", [this] (Args, Done d) { auto* o = new juce::DynamicObject; o->setProperty ("plugin", ! VoxProcessor::isStandalone()); o->setProperty ("state", proc.ui); d (juce::var (o)); settle = 14; })
+            .withNativeFunction ("vbInit", [this] (Args, Done d) { auto* o = new juce::DynamicObject; o->setProperty ("plugin", ! VoxProcessor::isStandalone()); o->setProperty ("state", proc.ui); d (juce::var (o)); settle = 14; note ("page asked to start"); })
             .withNativeFunction ("vbState", [this] (Args a, Done d) { if (a.size()) { proc.ui = a[0].toString(); proc.updateHostDisplay (juce::AudioProcessorListener::ChangeDetails{}.withNonParameterStateChanged (true)); } d ({}); })
             .withNativeFunction ("vbPlay", [this, &e] (Args a, Done d) { if (a.size() > 1) { last = Clip::fromBase64 (a[0].toString()); e.previewDone = false; e.setPreview (last, (bool) a[1]); } d ({}); })
             .withNativeFunction ("vbStop", [&e] (Args, Done d) { e.stopPreview(); d ({}); })
-            .withNativeFunction ("vbSong", [this, &e] (Args a, Done d) { if (a.size() > 2) if (auto c = Clip::fromBase64 (a[0].toString())) { c->pre = (double) a[1]; c->bpm = juce::jmax (1.0, (double) a[2]); e.setSong (c); last = c; } d ({}); })
+            .withNativeFunction ("vbSong", [this, &e] (Args a, Done d) { if (a.size() > 2) if (auto c = Clip::fromBase64 (a[0].toString())) { c->pre = (double) a[1]; c->bpm = juce::jmax (1.0, (double) a[2]); e.setSong (c); last = c; note ("song received, " + juce::String (c->n) + " samples"); } d ({}); })
             .withNativeFunction ("vbKeysClear", [&e] (Args, Done d) { e.clearKeys(); d ({}); })
             .withNativeFunction ("vbKey", [&e] (Args a, Done d) { if (a.size() > 1) e.setKey ((int) a[0], Clip::fromBase64 (a[1].toString())); d ({}); })
             .withNativeFunction ("vbCapture", [&e] (Args a, Done d) { e.capture = a.size() && (bool) a[0]; d ({}); })
@@ -112,6 +130,8 @@ private:
     }
     void timerCallback() override
     {
+        if (noting() && ++ticks % 90 == 0) web.evaluateJavascript ("JSON.stringify([document.readyState,location.href,innerWidth,innerHeight,document.visibilityState,document.getElementById('status')?.textContent])",
+            [] (WB::EvaluationResult r) { if (auto* v = r.getResult()) note ("page says " + v->toString()); else if (auto* e = r.getError()) note ("page cannot answer: " + e->message); });
        #if JUCE_LINUX   // the embedded page can keep a stale position until it is resized once
         if (settle > 0) { --settle; if (settle == 4) web.setBounds (web.getBounds().withTrimmedBottom (2)); if (settle == 0) resized(); }
        #endif
@@ -124,7 +144,7 @@ private:
             if (notes.size() || std::abs (bpm - sentBpm) > .001 || pl || wasPlaying) { juce::Array<juce::var> a; for (auto& n : notes) { auto* q = new juce::DynamicObject; q->setProperty ("t", n.t); q->setProperty ("d", n.d); q->setProperty ("n", n.n); a.add (juce::var (q)); } auto* o = new juce::DynamicObject; o->setProperty ("bpm", bpm); o->setProperty ("ppq", ppq); o->setProperty ("playing", pl); o->setProperty ("notes", a); web.emitEventIfBrowserIsVisible ("vbHost", juce::var (o)); sentBpm = bpm; wasPlaying = pl; }
         }
     }
-    VoxProcessor& proc; int settle = 0; Clip::Ptr last; double sentBpm = 0; bool wasPlaying = false; std::unique_ptr<juce::FileChooser> chooser; WB web; DragStrip strip;
+    VoxProcessor& proc; int settle = 0; Clip::Ptr last; double sentBpm = 0; bool wasPlaying = false; std::unique_ptr<juce::FileChooser> chooser; VoxWeb web; DragStrip strip; int ticks = 0; juce::Label missing;
 };
 
 juce::AudioProcessorEditor* VoxProcessor::createEditor() { return new VoxEditor (*this); }
