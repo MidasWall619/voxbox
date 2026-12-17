@@ -3,6 +3,7 @@
 const fs=require("fs"),path=require("path"),D=__dirname,read=f=>fs.readFileSync(path.join(D,f),"utf8");
 const X=new Function(["runes.js","front.js","tract.js","tables.js","chips.js","match.js","song.js"].map(f=>read("src/"+f)).join("\n")+";return{ENG,speak,sing,loadDict,flowOf,borrowFlow,analyseSound,resamp,songSegments,analyze,spreadLyrics,RUNES,RUNE_SETS}")();
 let bad=0;const ok=(c,t)=>{console.log((c?"pass  ":"FAIL  ")+t);if(!c)bad++};
+ok(X.loadDict(read("dict.csv").replace(/\r?\n/g,"\r\n"))>1e5&&X.speak("hello there",{chip:"tms5220"}).pcm.length>1e4,"a dictionary with Windows line endings loads and speaks");
 ok(X.loadDict(read("dict.csv"))>1e5,"pronouncing dictionary loads");
 const M=[[0,3,62],[3,3,59],[6,3,55],[9,3,50],[12,1,52],[13,1,54],[14,1,55],[15,2,52],[17,1,55],[18,5,50]],L="daisy + daisy + give me your answer + do".split(" ");
 const song=(bpm=160)=>({bpm,notes:M.map((m,i)=>({t:m[0],d:m[1],n:m[2],l:L[i]}))}),st=f=>69+12*Math.log2(f/440),med=a=>a.sort((x,y)=>x-y)[a.length>>1],K=X.songSegments(song().notes,160,{},{}).K;

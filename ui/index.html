@@ -207,7 +207,7 @@ const PH="AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY 
 const VOWELS=new Set("AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW EE OO UE OE AN".split(" "));
 const FUNC=new Set("a an the of to in on at by for from with and or but nor so as is am are was were be been it its he she we you i me him her us them they this that these those his my your our their do does did have has had will would can could shall should may might must not if than then there".split(" "));
 let DICT=new Map();
-function loadDict(csv){const m=new Map();let i=csv.indexOf("\n")+1;while(i<csv.length){let e=csv.indexOf("\n",i);if(e<0)e=csv.length;const c=csv.indexOf(",",i);if(c>0&&c<e)m.set(csv.slice(i,c),csv.slice(c+1,e));i=e+1}DICT=m;return m.size}
+function loadDict(csv){csv=csv.replace(/\r/g,"");const m=new Map();let i=csv.indexOf("\n")+1;while(i<csv.length){let e=csv.indexOf("\n",i);if(e<0)e=csv.length;const c=csv.indexOf(",",i);if(c>0&&c<e)m.set(csv.slice(i,c),csv.slice(c+1,e));i=e+1}DICT=m;return m.size}
 function unpack(s){const o=[];for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);const k=c>=97?c-97+26:c-65;let p=PH[k];let st=0;if(s[i+1]==="1"||s[i+1]==="2"){st=+s[i+1];i++}o.push({p,st})}return o}
 const ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS="  twenty thirty forty fifty sixty seventy eighty ninety".split(" ");

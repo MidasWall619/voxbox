@@ -30,7 +30,7 @@ jobs:
       - id: pick
         env: { SYSTEM: "${{ inputs.system || 'All' }}" }
         run: |
-          all='[{"name":"Mac","os":"macos-15"},{"name":"Windows","os":"windows-2022"},{"name":"Linux","os":"ubuntu-24.04"}]'
+          all='[{"name":"Mac","os":"macos-26"},{"name":"Windows","os":"windows-2022"},{"name":"Linux","os":"ubuntu-24.04"}]'
           echo "systems=$(jq -c --arg s "$SYSTEM" '[.[]|select($s=="All" or .name==$s)]' <<<"$all")" >> "$GITHUB_OUTPUT"
 
   build:
