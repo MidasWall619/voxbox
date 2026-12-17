@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Draws the 46 "Letters of Otolum" and the 18 runes of Verne's parchment, and packs them into a small web font.
 Redrawn by hand from column 3 of C. S. Rafinesque, "Tabular View of the Compared Atlantic Alphabets & Glyphs of
-Africa and America", Philadelphia 1832 (public domain). The runes follow the cryptogram printed in Jules Verne, Voyage au centre de la Terre, Paris 1864 (public domain).
+Africa and America", Philadelphia 1832 (public domain). The runes follow the cryptogram printed in Jules Verne, Voyage au centre de la Terre, Paris, Hetzel, 1864, first printing, p. 12 (public domain).\nScan: Bibliotheque nationale de France, bpt6k1340157. r_odd is the one misshapen rune on that page; the key on p. 15 makes it an a.
 Needs: pip install fonttools shapely brotli
 Coordinates: x right, y down, 0-100."""
 import math, sys, base64, os
@@ -87,7 +87,7 @@ if __name__=='__main__':
         for i,g in enumerate(F[c]): n=f'{c}{i+1}'; names.append(n); gl[n]=glyph(g)
     for s,c in enumerate(SO):
         for i in range(len(F[c])): cmap[0xE100+s*8+i]=f'{c}{i+1}'
-    for i,(n,g) in enumerate([*[(f'r_{c}',RU[c]) for c in RO],*[(f'R_{c}',CAPS[c]) for c in 'ISAK']]): names.append(n); gl[n]=glyph(g); cmap[0xE1B0+i]=n
+    for i,(n,g) in enumerate([*[(f'r_{c}',RU[c]) for c in RO],*[(f'R_{c}',CAPS[c]) for c in 'ISAK'],('r_odd',mir(RU['u']))]): names.append(n); gl[n]=glyph(g); cmap[0xE1B0+i]=n
     fb=FontBuilder(1000,isTTF=True); fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(gl)
     fb.setupHorizontalMetrics({n:(960 if n!='.notdef' else 500,gl[n].xMin if hasattr(gl[n],'xMin') else 0) for n in names}); fb.setupHorizontalHeader(ascent=820,descent=-180)
     fb.setupNameTable(dict(familyName='VoxBox Old Letters',styleName='Regular')); fb.setupOS2(sTypoAscender=820,sTypoDescender=-180,usWinAscent=820,usWinDescent=180); fb.setupPost()
