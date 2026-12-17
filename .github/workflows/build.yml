@@ -1,5 +1,6 @@
 # Builds and tests VoxBox for Mac, Windows and Linux.
 #   Every push to main builds all three; the downloads are at the bottom of the run's page.
+#   Making the repository public starts a build of all three.
 #   Run workflow (Actions tab) builds one system or all.
 #   Pushing a tag such as v0.5.0 also makes a draft release with the three downloads attached.
 name: Build
@@ -9,6 +10,7 @@ on:
     tags: ['v*']
     paths-ignore: ['**.md']
   pull_request:
+  public:
   workflow_dispatch:
     inputs:
       system: { type: choice, options: [All, Mac, Windows, Linux], default: All }
