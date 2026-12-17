@@ -34,7 +34,13 @@ You need CMake 3.22 or later and Git. JUCE is downloaded for you; to use a copy 
 - **Windows:** `build-windows.ps1` in PowerShell. Needs Visual Studio 2022 with C++.
 - **Linux:** `./build-linux.sh`. The packages it needs are listed at the top of that file.
 
-Build recipes for GitLab (`.gitlab-ci.yml`), Codemagic (`codemagic.yaml`) and GitHub (`.github/workflows/build.yml`) are included. None has been run yet.
+### Let GitHub build all three
+
+`.github/workflows/build.yml` builds, tests and packs VoxBox for Mac, Windows and Linux. It runs on every push to `main`, or from **Actions > Build > Run workflow**, where you can pick one system. The downloads are at the bottom of the run's page, with install notes inside. Pushing a tag such as `v0.5.0` also makes a draft release with the downloads attached.
+
+Each run plays the finished plug-in in a small stand-in DAW (`tests/Host.cpp`): it opens the window, sings in time, saves and reloads. A picture of the window and the recordings are in the `checks` downloads.
+
+There are also recipes for GitLab (`.gitlab-ci.yml`) and Codemagic (`codemagic.yaml`). Neither has been run yet.
 
 ## In a DAW
 
