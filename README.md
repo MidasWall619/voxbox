@@ -16,11 +16,13 @@ VoxBox builds its own speech data from your text and plays it through each chip'
 
 | | App | VST3 | Audio Unit |
 |---|---|---|---|
-| Linux | works | works in a small test host | |
-| Mac | **not compiled yet** | **not compiled yet** | **not compiled yet** |
-| Windows | **not compiled yet** | **not compiled yet** | |
+| Mac (Apple silicon and Intel) | opens | works in a small test host | builds, not opened yet |
+| Windows (64-bit) | opens | works in a small test host | |
+| Linux (x86-64) | works | works in a small test host | |
 
-It has not been tried in Ableton Live or any other DAW yet. Reports are very welcome.
+The test host opens the plug-in's window, plays a song in time, saves and reloads. GitHub repeats this on all three systems for every change. The Mac tests run on an Intel machine, so the Apple silicon half is built but has not been run by the tests.
+
+It has not been tried in Ableton Live or any other DAW yet. Reports are very welcome. To record what the window is doing for a bug report, set the environment variable `VOXBOX_LOG` to a file name before starting VoxBox or your DAW.
 
 ## Try it without building
 

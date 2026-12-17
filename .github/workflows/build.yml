@@ -78,6 +78,19 @@ jobs:
           trap 'cat checks/window.log || echo no log' EXIT
           run=; [ "$RUNNER_OS" = Linux ] && run='xvfb-run -a -s "-screen 0 1280x1000x24"'
           eval "$run" build/voxhost_artefacts/Release/voxhost build/VoxBox_artefacts/Release/VST3/VoxBox.vst3 checks
+      - name: Unpack the download and open the app from it
+        timeout-minutes: 3
+        run: |
+          mkdir -p unpacked checks; L="$PWD/checks/app.log"; export VOXBOX_LOG="$L"; run=
+          case "$RUNNER_OS" in
+            macOS) ditto -x -k out/VoxBox-Mac.zip unpacked; app=unpacked/VoxBox/VoxBox.app/Contents/MacOS/VoxBox ;;
+            Windows) (cd unpacked && 7z x -y ../out/VoxBox-Windows.zip >/dev/null); app=unpacked/VoxBox/VoxBox.exe; VOXBOX_LOG=$(cygpath -w "$L") ;;
+            *) tar -C unpacked -xzf out/VoxBox-Linux.tar.gz; app=unpacked/VoxBox/VoxBox; run='xvfb-run -a -s "-screen 0 1280x1000x24"' ;;
+          esac
+          eval "$run" "$app" & P=$!
+          for _ in $(seq 60); do sleep 1; grep -q 'page says \["complete"' "$L" 2>/dev/null && break; done
+          kill $P 2>/dev/null || true
+          cat "$L"; grep -q 'page says \["complete"' "$L"; ! grep -qi 'could not\|script error\|rejected' "$L"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: 'checks-${{ matrix.name }}', path: checks, if-no-files-found: ignore }
