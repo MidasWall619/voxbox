@@ -38,7 +38,7 @@ You need CMake 3.22 or later and Git. JUCE is downloaded for you; to use a copy 
 
 ### Let GitHub build all three
 
-`.github/workflows/build.yml` builds, tests and packs VoxBox for Mac, Windows and Linux. It runs on every push to `main`, or from **Actions > Build > Run workflow**, where you can pick one system. The downloads are at the bottom of the run's page, with install notes inside. Pushing a tag such as `v0.5.0` also makes a draft release with the downloads attached.
+`.github/workflows/build.yml` builds, tests and packs VoxBox for Mac, Windows and Linux. It runs on every push to `main`, or from **Actions > Build > Run workflow**, where you can pick one system. The downloads are at the bottom of the run's page, with install notes inside. Publish a release with a tag such as `v0.5.0` and, once all three pass, the downloads are attached to it.
 
 Each run plays the finished plug-in in a small stand-in DAW (`tests/Host.cpp`): it opens the window, sings in time, saves and reloads. A picture of the window and the recordings are in the `checks` downloads.
 
