@@ -1,0 +1,6 @@
+VoxBox for Linux (x86-64, built on Ubuntu 24.04)
+
+  VoxBox         the app
+  VoxBox.vst3    VST3 plug-in -> ~/.vst3
+
+Needs WebKitGTK 4.1. Debian and Ubuntu: sudo apt install libwebkit2gtk-4.1-0

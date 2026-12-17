@@ -1,0 +1,9 @@
+VoxBox for Windows (64-bit)
+
+  VoxBox.exe     the app, runs from anywhere
+  VoxBox.vst3    VST3 plug-in -> C:\Program Files\Common Files\VST3
+
+VoxBox is not signed, so Windows SmartScreen may warn the first time. If you trust where you got it, choose More info, then Run anyway.
+The window needs Microsoft's WebView2 Runtime. Windows 11 has it. On Windows 10, if the window stays blank, install it from Microsoft.
+
+Ableton Live: Settings > Plug-Ins, turn on VST3 System Folders, then Rescan. Put VoxBox on a MIDI track.

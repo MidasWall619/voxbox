@@ -23,6 +23,21 @@ else()
   FetchContent_MakeAvailable(JUCE)
 endif()
 
+# Windows shows the interface with WebView2. Fetch Microsoft's package once, unless a copy is given.
+if(WIN32 AND NOT JUCE_WEBVIEW2_PACKAGE_LOCATION)
+  set(WV2 1.0.1901.177)
+  set(JUCE_WEBVIEW2_PACKAGE_LOCATION "${CMAKE_BINARY_DIR}/webview2")
+  set(WV2_DIR "${JUCE_WEBVIEW2_PACKAGE_LOCATION}/Microsoft.Web.WebView2.${WV2}")
+  if(NOT EXISTS "${WV2_DIR}/build/native/include/WebView2.h")
+    file(DOWNLOAD "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/${WV2}" "${CMAKE_BINARY_DIR}/webview2.zip" STATUS WV2_GOT)
+    list(GET WV2_GOT 0 WV2_ERR)
+    if(WV2_ERR)
+      message(FATAL_ERROR "Could not download WebView2: ${WV2_GOT}")
+    endif()
+    file(ARCHIVE_EXTRACT INPUT "${CMAKE_BINARY_DIR}/webview2.zip" DESTINATION "${WV2_DIR}")
+  endif()
+endif()
+
 set(FORMATS VST3 Standalone)
 if(APPLE)
   list(APPEND FORMATS AU)
@@ -31,6 +46,7 @@ endif()
 juce_add_plugin(VoxBox
   PRODUCT_NAME "VoxBox"
   COMPANY_NAME "VoxBox"
+  ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon.png"
   BUNDLE_ID "com.voxbox.voxbox"
   PLUGIN_MANUFACTURER_CODE Vxbx
   PLUGIN_CODE Vox1

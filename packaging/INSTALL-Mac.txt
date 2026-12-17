@@ -1,0 +1,16 @@
+VoxBox for Mac (macOS 11 or later, Apple silicon and Intel)
+
+  VoxBox.app         the app          -> Applications
+  VoxBox.vst3        VST3 plug-in     -> Library/Audio/Plug-Ins/VST3         (inside your home folder)
+  VoxBox.component   Audio Unit       -> Library/Audio/Plug-Ins/Components   (inside your home folder)
+
+To reach your Library folder: in Finder, hold Option and open the Go menu.
+
+VoxBox is not signed with a paid Apple developer account, so macOS blocks a downloaded copy at first.
+If you trust where you got it, open Terminal and run this after copying the files:
+
+  xattr -dr com.apple.quarantine /Applications/VoxBox.app ~/Library/Audio/Plug-Ins/VST3/VoxBox.vst3 ~/Library/Audio/Plug-Ins/Components/VoxBox.component
+
+Or build it on your own Mac with build-mac.command from the source, which avoids this.
+
+Ableton Live: Settings > Plug-Ins, turn on Audio Units and VST3, then Rescan. Put VoxBox on a MIDI track.
