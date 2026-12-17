@@ -1,0 +1,53 @@
+# GitLab builds. Linux runs by itself; Windows and Mac wait for you to press play.
+# GitLab's Windows and Mac machines are in beta, and the Mac ones need a paid plan or its open source programme.
+stages: [test, build]
+
+engine:
+  stage: test
+  image: node:22
+  script:
+    - cd web
+    - node build.js
+    - node test.js
+    - grep -v '<link ' dist/index.html > /tmp/a && grep -v '<link ' ../ui/index.html > /tmp/b
+    - cmp /tmp/a /tmp/b || (echo "ui/ is out of date. Run ./sync-ui.sh web/dist"; exit 1)
+  artifacts:
+    name: VoxBox-web
+    paths: [web/dist]
+
+linux:
+  stage: build
+  image: ubuntu:24.04
+  script:
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y ninja-build build-essential cmake git ca-certificates libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libjack-jackd2-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libfreetype-dev libfontconfig1-dev
+    - cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    - cmake --build build --target VoxBox_VST3 VoxBox_Standalone voxtest
+    - build/voxtest_artefacts/Release/voxtest
+  artifacts:
+    name: VoxBox-Linux
+    paths: [build/VoxBox_artefacts/Release/VST3, build/VoxBox_artefacts/Release/Standalone]
+
+windows:
+  stage: build
+  tags: [saas-windows-medium-amd64]
+  when: manual
+  allow_failure: true
+  script:
+    - ./build-windows.ps1
+  artifacts:
+    name: VoxBox-Windows
+    paths: [build/VoxBox_artefacts/Release/VST3, build/VoxBox_artefacts/Release/Standalone]
+
+mac:
+  stage: build
+  tags: [saas-macos-medium-m1]
+  image: macos-15-xcode-16
+  when: manual
+  allow_failure: true
+  script:
+    - cmake -B build -DCMAKE_BUILD_TYPE=Release
+    - cmake --build build --config Release --target VoxBox_VST3 VoxBox_AU VoxBox_Standalone --parallel 4
+    - for f in build/VoxBox_artefacts/Release/*/VoxBox.*; do codesign --force --deep -s - "$f"; done
+    - ditto -c -k --keepParent build/VoxBox_artefacts/Release VoxBox-Mac.zip
+  artifacts:
+    paths: [VoxBox-Mac.zip]

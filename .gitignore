@@ -1,0 +1,4 @@
+build/
+web/dist/
+.DS_Store
+*.bin

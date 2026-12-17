@@ -1,0 +1,20 @@
+# Codemagic builds. Personal accounts get free Mac minutes each month. Connect the repository, then start "VoxBox for Mac".
+workflows:
+  mac:
+    name: VoxBox for Mac
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    scripts:
+      - name: Build
+        script: |
+          command -v cmake >/dev/null || brew install cmake
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --target VoxBox_VST3 VoxBox_AU VoxBox_Standalone voxtest -j 8
+      - name: Test
+        script: build/voxtest_artefacts/Release/voxtest
+      - name: Pack
+        script: |
+          for f in build/VoxBox_artefacts/Release/*/VoxBox.*; do codesign --force --deep -s - "$f"; done
+          ditto -c -k --keepParent build/VoxBox_artefacts/Release VoxBox-Mac.zip
+    artifacts:
+      - VoxBox-Mac.zip
