@@ -72,7 +72,7 @@ function readMidi(u8){const d=new DataView(u8.buffer,u8.byteOffset,u8.length);le
  const q=div&0x8000?480:div;const best=tr.sort((a,b)=>b.ly.length-a.ly.length||b.notes.length-a.notes.length)[0];if(!best)throw Error("No notes in that file");const ns=best.notes.filter(n=>n.d>0).sort((a,b)=>a.t-b.t||b.n-a.n).filter((n,i,a)=>!i||n.t!==a[i-1].t);return{bpm:Math.round((bpm||120)*100)/100,notes:ns.map(n=>{const l=best.ly.find(x=>Math.abs(x[0]-n.t)<q/16);return{t:n.t/q,d:n.d/q,n:n.n,l:l?(l[1].replace(/[^A-Za-z'+\-\u3041-\u30fc]/g,"").replace(/^-+|-+$/g,"")||"-"):"la"}})}}
 
 // --- projects from other singing software ---
-const clean=l=>{l=(l||"").trim().replace(/^[a-zA-Z\u3041-\u30fc-] (?=\S)/,"").replace(/[\u30fc\u2010-\u2015]/g,m=>l.trim()===m||m!=="\u30fc"?"-":m);if(/^(R|r|rest|sil|pau|SP|AP|br)$/.test(l))return null;if(/^[-+~]+$/.test(l))return l[0]==="~"?"-":l[0];return l.replace(/[^A-Za-z'\u3041-\u30fc\ue100-\ue1a7]/g,"")||"la"};
+const clean=l=>{l=(l||"").trim().replace(/^[a-zA-Z\u3041-\u30fc-] (?=\S)/,"").replace(/[\u30fc\u2010-\u2015]/g,m=>l.trim()===m||m!=="\u30fc"?"-":m);if(/^(R|r|rest|sil|pau|SP|AP|br)$/.test(l))return null;if(/^[-+~]+$/.test(l))return l[0]==="~"?"-":l[0];return l.replace(/[^A-Za-z'\u3041-\u30fc\ue100-\ue1cf]/g,"")||"la"};
 const pack=(bpm,ns,from)=>{ns=ns.filter(n=>n.d>0&&n.l!==null).sort((a,b)=>a.t-b.t);if(!ns.length)throw Error("No notes in that project");
  // other editors use "-" both for the next syllable and for a held vowel
  let left=0;for(const n of ns){if(n.l==="-"){if(left>0){n.l="+";left--}}else if(n.l==="+")left=Math.max(0,left-1);else left=isKana(n.l)?0:syllables(analyze(n.l,{})[0]?.ph||[{p:"AA",st:1}]).length-1}return{bpm:Math.round(bpm*100)/100,notes:ns.map(n=>({t:n.t,d:n.d,n:clamp(n.n,24,96),l:n.l})),from}};

@@ -6,5 +6,5 @@ if(/<\/script/i.test(eng))throw 1;
 // keep the page pure ASCII so it reads correctly however it is served
 const hx=s=>s.replace(/[^\x00-\x7f]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0")),en=s=>s.replace(/[^\x00-\x7f]/gu,c=>"&#"+c.codePointAt(0)+";");
 fs.mkdirSync("dist",{recursive:true});const h=fs.readFileSync("page.head.html","utf8"),ui=fs.readFileSync("ui.js","utf8");
-const ot="<style>@font-face{font-family:Otolum;unicode-range:U+E100-E1A7;src:url(data:font/woff2;base64,"+fs.readFileSync("otolum/otolum.woff2").toString("base64")+") format(\"woff2\")}</style>";
+const ot="<style>@font-face{font-family:Otolum;unicode-range:U+E100-E1CF;src:url(data:font/woff2;base64,"+fs.readFileSync("otolum/otolum.woff2").toString("base64")+") format(\"woff2\")}</style>";
 const page=en(h).replace("</head>",()=>ot+"</head>")+'<script id="engine" type="text/plain">'+hx(eng)+"</script>\n<script>\n"+hx(r("census.js")+"\n"+ui)+"</script></body></html>";fs.writeFileSync("dist/index.html",page);fs.copyFileSync("dict.csv","dist/dict.csv");console.log(page.length)

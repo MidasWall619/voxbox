@@ -5,6 +5,8 @@ Vintage voice chips that speak, sing and imitate sounds, as an app, a DAW instru
 - **Speak:** type text and hear it through 31 speech-chip engines, from 1975 onward. Letter keys say their own names, and Spell it spells a word out.
 - **Sing:** a piano roll with lyrics. Songs start flat. Auto shape adds slides, vibrato and falls, or drag the pitch line yourself.
 - **Otolum letters:** switch the keys to the 16 characters of C. S. Rafinesque's 1832 table of "American" letters, reprinted in Priest's *American Antiquities* (1833), and build words from them. His reading of these Maya carvings was wrong, and the app says so. It is here as a curiosity of its time, not as a Native language.
+- **Verne's runes:** the 18 letters on the parchment in *Voyage au centre de la Terre* (1864), read with Latin sounds. Decode it solves the message the way the book does.
+- **Teach me:** for either set of old letters, it says a sound and you find the character.
 - **Match a sound:** drop in a sample and let one or several chips rebuild it.
 
 VoxBox builds its own speech data from your text and plays it through each chip's decoder. You hear the chip's voice, not its original vocabulary.
@@ -47,7 +49,7 @@ Sing also opens MIDI, Vocaloid VSQX and VPR, Synthesizer V SVP, UTAU UST and Mus
 ## Where things are
 
 - `web/src/` the speech engine: text to phonemes (`front.js`), vocal tract (`tract.js`), chips (`chips.js`, `tables.js`), matching (`match.js`), singing (`song.js`), and the chip list (`census.js`)
-- `web/otolum/` the script that draws the 1832 letters, and the font it makes
+- `web/otolum/` the script that draws the 1832 letters and Verne's runes, and the font it makes
 - `web/ui.js`, `web/page.head.html` the interface
 - `Source/` the native app and plug-in
 - `ui/` the built interface that goes into the app. Do not edit it by hand

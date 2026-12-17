@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Draws the 46 "Letters of Otolum" and packs them into a small web font.
+"""Draws the 46 "Letters of Otolum" and the 18 runes of Verne's parchment, and packs them into a small web font.
 Redrawn by hand from column 3 of C. S. Rafinesque, "Tabular View of the Compared Atlantic Alphabets & Glyphs of
-Africa and America", Philadelphia 1832 (public domain). Needs: pip install fonttools shapely brotli
+Africa and America", Philadelphia 1832 (public domain). The runes follow the cryptogram printed in Jules Verne, Voyage au centre de la Terre, Paris 1864 (public domain).
+Needs: pip install fonttools shapely brotli
 Coordinates: x right, y down, 0-100."""
 import math, sys, base64, os
 from shapely.geometry import LineString, Polygon, Point
@@ -63,6 +64,14 @@ CH=['a','e','i','o','u','l','m','n','r','b','k','d','g','v','s','t']
 assert sum(len(F[c]) for c in CH)==46
 # sound -> character. Six characters carry two sounds in the table (B.p, D.t, V.f, S.sh, Th.z; C.k is one here).
 SO=['a','e','i','o','u','l','m','n','r','b','b','k','d','d','g','v','v','s','s','t','t']
+st=lambda x:line((x,3),(x,97),w=11)
+serif=lambda g,x,x2=None:U(g,line((x-19,5),(x+19,5),w=9),line(((x2 or x)-19,95),((x2 or x)+19,95),w=9))
+RM=U(line((50,54),(11,5),w=10),line((50,54),(89,5),w=10)); RR=U(curve((50,52),(22,64),(12,95),w=10),curve((50,52),(78,64),(88,95),w=10))
+RU={'a':U(st(62),line((63,7),(20,46),w=10)),'b':U(st(26),curve((26,7),(70,12),(70,40),(30,48),w=10),curve((30,48),(80,56),(78,88),(26,93),w=10)),'c':U(st(30),line((32,58),(84,5),w=10)),
+'d':U(st(26),curve((28,34),(62,38),(80,56),(62,80),(28,92),w=10)),'e':U(st(50),line((8,70),(92,30),w=10)),'f':U(st(28),line((28,26),(86,8),w=10),line((28,60),(84,44),w=10)),'g':U(st(64),line((22,52),(64,93),w=10)),
+'i':st(50),'k':U(st(30),line((30,18),(86,7),w=10)),'l':U(st(30),line((31,8),(78,58),w=10)),'m':U(st(50),RM),'n':U(st(30),line((31,46),(86,95),w=10)),'o':U(st(28),line((30,30),(80,54),w=10),line((30,66),(80,90),w=10)),
+'r':U(st(50),RR),'s':LineString([(20,3),(20,66),(80,30),(80,97)]).buffer(5.5,cap_style=2,join_style=1),'t':U(st(50),line((50,6),(10,46),w=10),line((50,6),(90,46),w=10)),'u':LineString([(22,97),(22,8),(78,38),(78,97)]).buffer(5.5,cap_style=2,join_style=1),'M':U(st(50),RM,RR)}
+RO=[*'abcdefgiklmnorstuM']; CAPS={'I':serif(RU['i'],50),'S':serif(RU['s'],20,80),'A':serif(RU['a'],62),'K':serif(RU['c'],30)}   # the four letters printed with serifs, as capitals
 def glyph(g):
     pen=TTGlyphPen(None); g=affinity.affine_transform(g.simplify(.18),[8,0,0,-8,80,760])
     for p in (g.geoms if g.geom_type.startswith('Multi') else [g]):
@@ -78,7 +87,8 @@ if __name__=='__main__':
         for i,g in enumerate(F[c]): n=f'{c}{i+1}'; names.append(n); gl[n]=glyph(g)
     for s,c in enumerate(SO):
         for i in range(len(F[c])): cmap[0xE100+s*8+i]=f'{c}{i+1}'
+    for i,(n,g) in enumerate([*[(f'r_{c}',RU[c]) for c in RO],*[(f'R_{c}',CAPS[c]) for c in 'ISAK']]): names.append(n); gl[n]=glyph(g); cmap[0xE1B0+i]=n
     fb=FontBuilder(1000,isTTF=True); fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(gl)
     fb.setupHorizontalMetrics({n:(960 if n!='.notdef' else 500,gl[n].xMin if hasattr(gl[n],'xMin') else 0) for n in names}); fb.setupHorizontalHeader(ascent=820,descent=-180)
-    fb.setupNameTable(dict(familyName='Otolum 1832',styleName='Regular')); fb.setupOS2(sTypoAscender=820,sTypoDescender=-180,usWinAscent=820,usWinDescent=180); fb.setupPost()
+    fb.setupNameTable(dict(familyName='VoxBox Old Letters',styleName='Regular')); fb.setupOS2(sTypoAscender=820,sTypoDescender=-180,usWinAscent=820,usWinDescent=180); fb.setupPost()
     d=os.path.dirname(os.path.abspath(__file__)); fb.font.flavor='woff2'; fb.save(d+'/otolum.woff2'); print(os.path.getsize(d+'/otolum.woff2'),'bytes',len(cmap),'codes')

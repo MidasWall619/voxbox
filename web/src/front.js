@@ -60,10 +60,14 @@ const isKana=s=>/^[\u3041-\u3096\u30a1-\u30fc]+$/.test(s);
 // Code points U+E100 + sound*8 + form, drawn by otolum/font.py. The sounds are the table's; the script they were read from is Maya.
 const OTS="AA EH IY OW UW L M N R B P K D T G V F S SH TH Z".split(" "),isOt=s=>/^[\ue100-\ue1a7]+$/.test(s);
 function otWord(s){const ph=[...s].map(c=>({p:OTS[(c.charCodeAt(0)-0xe100)>>3],st:0}));let v=0;for(const x of ph)if(VOWELS.has(x.p))x.st=v++?2:1;if(!v)ph.splice(1,0,{p:"AH",st:1});return ph}
+// The runes of Verne's parchment, 1864: U+E1B0 + letter. They spell Latin, so they are read with Latin sounds:
+// i and u before a vowel become y and w, doubled consonants are said once, and the last syllable but one is stressed.
+const RUL="abcdefgiklmnorstuMisak",RUP={a:"AA",b:"B",c:"K",d:"D",e:"EH",f:"F",g:"G",i:"IY",k:"K",l:"L",m:"M",n:"N",o:"OW",r:"R",s:"S",t:"T",u:"UW",M:"M"},isRu=s=>/^[\ue1b0-\ue1c5]+$/.test(s);
+function ruWord(s){const c=[...s].map(x=>RUL[x.charCodeAt(0)-0xe1b0]),V=x=>x&&"aeiou".includes(x),ph=[];c.forEach((x,i)=>{let p=RUP[x];if((x==="i"||x==="u")&&V(c[i+1])&&(!i||V(c[i-1])&&!/^[YW]$/.test(ph[ph.length-1].p)))p=x==="i"?"Y":"W";if(ph.length&&ph[ph.length-1].p===p&&!VOWELS.has(p))return;ph.push({p,st:0})});const v=ph.filter(x=>VOWELS.has(x.p));v.forEach((x,i)=>x.st=i===Math.max(0,v.length-2)?1:2);if(!v.length)ph.splice(1,0,{p:"AH",st:1});return ph}
 // words: [{text,ph,src,pause,end}]
 function analyze(text,over={}){
- const out=[];const parts=text.replace(/[\u3001\uff0c]/g,", ").replace(/[\u3002\uff0e]/g,". ").replace(/\uff1f/g,"? ").replace(/\uff01/g,"! ").split(/(\[\[[^\]]*\]\]|[\u3041-\u3096\u30a1-\u30fc]+|[\ue100-\ue1a7]+)/);
- for(const part of parts){if(isOt(part)){const o=over[part];out.push({text:part,ph:o?parseArp(o):otWord(part),src:o?"your edit":"the 1832 table",end:""});continue}if(isKana(part)){const ph=morae(part).flatMap(m=>m.ph);if(ph.length)out.push({text:part,ph,src:"kana",end:""});continue}const m=/^\[\[([^\]]*)\]\]$/.exec(part);
+ const out=[];const parts=text.replace(/[\u3001\uff0c]/g,", ").replace(/[\u3002\uff0e]/g,". ").replace(/\uff1f/g,"? ").replace(/\uff01/g,"! ").split(/(\[\[[^\]]*\]\]|[\u3041-\u3096\u30a1-\u30fc]+|[\ue100-\ue1a7]+|[\ue1b0-\ue1c5]+)/);
+ for(const part of parts){if(isOt(part)||isRu(part)){const ru=isRu(part);const o=over[part];out.push({text:part,ph:o?parseArp(o):ru?ruWord(part):otWord(part),src:o?"your edit":ru?"Verne's parchment":"the 1832 table",end:""});continue}if(isKana(part)){const ph=morae(part).flatMap(m=>m.ph);if(ph.length)out.push({text:part,ph,src:"kana",end:""});continue}const m=/^\[\[([^\]]*)\]\]$/.exec(part);
   if(m){const ph=parseArp(m[1]);if(ph.length)out.push({text:"[["+m[1].trim()+"]]",ph,src:"typed phonemes",end:""});continue}
   const t=normalize(part);const re=/[A-Za-z']+|[.!?]+|[,;:()\n]|"/g;let x;
   while(x=re.exec(t)){const w=x[0];if(/[A-Za-z]/.test(w)){const c=w.replace(/^'+|'+$/g,m=>"");if(!c)continue;const k=c.toLowerCase();const o=over[k];const p=o?{ph:parseArp(o),src:"your edit"}:pronounce(c);if(p.ph.length)out.push({text:k,...p,end:""})}
