@@ -54,6 +54,8 @@ public:
     BypassMode bypassMode = BypassMode::CircuitBypass;
     void controlEvent (CtlSource src, int ccNumber, float value01, int noteNumber = 60);
     void controlSwitch (bool pressed);
+    // A performance fader driving Control Assign slot 0..3 directly.
+    void performControl (int slot, float value01) { if (slot >= 0 && slot < 4) applyControl (slot, clampf (value01, 0.0f, 1.0f), 60); }
     void setHostTempo (double bpm) { ctx.hostBpm = bpm; }
 
     // ---- Hardware character ----

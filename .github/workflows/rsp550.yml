@@ -1,0 +1,61 @@
+# Builds and tests the RSP-550 plug-in (rsp550/ folder) for Mac, Windows and Linux.
+# Runs only for the rsp550 branch; VoxBox's own Build workflow is separate and untouched.
+# Downloads are at the bottom of each run's page.
+name: RSP-550
+on:
+  push:
+    branches: [rsp550]
+    paths: ['rsp550/**', '.github/workflows/rsp550.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'rsp550-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Mac, os: macos-15-intel, pv: pluginval_macOS.zip }
+          - { name: Windows, os: windows-2022, pv: pluginval_Windows.zip }
+          - { name: Linux, os: ubuntu-24.04, pv: pluginval_Linux.zip }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults: { run: { shell: bash, working-directory: rsp550 } }
+    steps:
+      - uses: actions/checkout@v6
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build xvfb libgtk-3-dev libasound2-dev libjack-jackd2-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libfreetype-dev libfontconfig1-dev
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Engine test (all 39 algorithms, 199 programs)
+        run: |
+          cmake --build build --config Release --target enginetest rsprender --parallel 4
+          exe=$(find build -type f \( -name enginetest -o -name enginetest.exe \) | head -1); "$exe"
+      - name: Build the app and plug-in
+        run: cmake --build build --config Release --target RSP550_VST3 RSP550_Standalone ${{ runner.os == 'macOS' && 'RSP550_AU' || '' }} --parallel 4
+      - name: Validate the plug-in (pluginval, strictness 5)
+        timeout-minutes: 20
+        run: |
+          curl -sSL -o pv.zip "https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}"; mkdir -p pv; (cd pv && unzip -q ../pv.zip)
+          R=build/RSP550_artefacts/Release
+          case "$RUNNER_OS" in
+            macOS) pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate "$R/VST3/RSP-550.vst3" ;;
+            Windows) pv/pluginval.exe --strictness-level 5 --validate-in-process --validate "$R/VST3/RSP-550.vst3" ;;
+            *) xvfb-run -a pv/pluginval --strictness-level 5 --validate-in-process --validate "$R/VST3/RSP-550.vst3" ;;
+          esac
+      - name: Pack
+        run: |
+          R=build/RSP550_artefacts/Release; mkdir -p out/RSP-550; cp README.md out/RSP-550/
+          if [ "$RUNNER_OS" = macOS ]; then
+            for f in "$R/Standalone/RSP-550.app" "$R/VST3/RSP-550.vst3" "$R/AU/RSP-550.component"; do codesign --force --deep -s - "$f"; ditto "$f" "out/RSP-550/$(basename "$f")"; done
+            ditto -c -k --keepParent out/RSP-550 out/RSP-550-Mac.zip
+          elif [ "$RUNNER_OS" = Windows ]; then
+            cp "$R/Standalone/RSP-550.exe" out/RSP-550/; cp -R "$R/VST3/RSP-550.vst3" out/RSP-550/; (cd out && 7z a -tzip RSP-550-Windows.zip RSP-550)
+          else
+            cp "$R/Standalone/RSP-550" out/RSP-550/; cp -R "$R/VST3/RSP-550.vst3" out/RSP-550/; tar -C out -czf out/RSP-550-Linux.tar.gz RSP-550
+          fi
+      - uses: actions/upload-artifact@v7
+        with: { name: 'RSP-550-${{ matrix.name }}', path: 'rsp550/out/RSP-550-*', if-no-files-found: error }
