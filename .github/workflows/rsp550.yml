@@ -55,7 +55,7 @@ jobs:
           esac
       - name: Make the installer
         run: |
-          R=build/RSP550_artefacts/Release; V=$(grep -m1 -o 'VERSION [0-9.]*' CMakeLists.txt | cut -d' ' -f2); mkdir -p out
+          R=build/RSP550_artefacts/Release; V=$(sed -n 's/^project(RSP550 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt); mkdir -p out
           case "$RUNNER_OS" in
             macOS) bash packaging/mac/build-pkg.sh "$R" "$V" "out/RSP-550-$V-Mac.pkg" ;;
             Windows)
