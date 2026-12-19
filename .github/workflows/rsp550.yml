@@ -39,7 +39,8 @@ jobs:
       - name: Validate the plug-in (pluginval, strictness 5)
         timeout-minutes: 20
         run: |
-          curl -sSL -o pv.zip "https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}"; mkdir -p pv; (cd pv && unzip -q ../pv.zip)
+          curl -sSL --retry 5 --retry-delay 10 --retry-all-errors -o pv.zip "https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}"; mkdir -p pv
+          if [ "$RUNNER_OS" = Windows ]; then 7z x -y -opv pv.zip >/dev/null; else (cd pv && unzip -q ../pv.zip); fi
           R=build/RSP550_artefacts/Release
           case "$RUNNER_OS" in
             macOS) pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate "$R/VST3/RSP-550.vst3" ;;
