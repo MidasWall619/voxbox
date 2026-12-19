@@ -6,6 +6,16 @@ Instead of the unit's menu pages, every parameter of the current algorithm is a 
 
 This folder is self-contained. VoxBox (the rest of this repository) is not touched.
 
+## Installing
+
+Download the installer for your system from the
+[RSP-550 latest build](https://github.com/MidasWall619/voxbox/releases/tag/rsp550-latest) page and open it.
+
+- Mac: `RSP-550-…-Mac.pkg` puts the VST3 and AU in /Library/Audio/Plug-Ins and the app in /Applications.
+  It is not notarized yet, so the first time right-click it and choose Open.
+- Windows: `RSP-550-…-Windows-Setup.exe` puts the VST3 in Common Files\VST3 and adds the app to the Start menu.
+- Linux: `sudo apt install ./rsp550_…_amd64.deb`.
+
 ## Using it
 
 - Top bar: program memory (1-160 user, 161-199 ROM), program name, algorithm, STORE (to 1-160),

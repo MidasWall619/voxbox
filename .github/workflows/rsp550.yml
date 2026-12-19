@@ -53,16 +53,37 @@ jobs:
             Windows) pv/pluginval.exe --strictness-level 5 --validate-in-process --validate "$R/VST3/RSP-550.vst3" ;;
             *) xvfb-run -a pv/pluginval --strictness-level 5 --validate-in-process --validate "$R/VST3/RSP-550.vst3" ;;
           esac
-      - name: Pack
+      - name: Make the installer
         run: |
-          R=build/RSP550_artefacts/Release; mkdir -p out/RSP-550; cp README.md out/RSP-550/
-          if [ "$RUNNER_OS" = macOS ]; then
-            for f in "$R/Standalone/RSP-550.app" "$R/VST3/RSP-550.vst3" "$R/AU/RSP-550.component"; do codesign --force --deep -s - "$f"; ditto "$f" "out/RSP-550/$(basename "$f")"; done
-            ditto -c -k --keepParent out/RSP-550 out/RSP-550-Mac.zip
-          elif [ "$RUNNER_OS" = Windows ]; then
-            cp "$R/Standalone/RSP-550.exe" out/RSP-550/; cp -R "$R/VST3/RSP-550.vst3" out/RSP-550/; (cd out && 7z a -tzip RSP-550-Windows.zip RSP-550)
-          else
-            cp "$R/Standalone/RSP-550" out/RSP-550/; cp -R "$R/VST3/RSP-550.vst3" out/RSP-550/; tar -C out -czf out/RSP-550-Linux.tar.gz RSP-550
-          fi
+          R=build/RSP550_artefacts/Release; V=$(grep -m1 -o 'VERSION [0-9.]*' CMakeLists.txt | cut -d' ' -f2); mkdir -p out
+          case "$RUNNER_OS" in
+            macOS) bash packaging/mac/build-pkg.sh "$R" "$V" "out/RSP-550-$V-Mac.pkg" ;;
+            Windows)
+              ISCC=$(command -v iscc || true); [ -z "$ISCC" ] && [ -x "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ] && ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+              if [ -z "$ISCC" ]; then choco install innosetup -y --no-progress >/dev/null; ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"; fi
+              "$ISCC" //Q "//DAppVersion=$V" "//DSrc=$(cygpath -w "$PWD/$R")" "//DOutDir=$(cygpath -w "$PWD/out")" packaging/windows/RSP550.iss ;;
+            *) bash packaging/linux/build-deb.sh "$R" "$V" "out/rsp550_${V}_amd64.deb" ;;
+          esac
+          ls -l out
       - uses: actions/upload-artifact@v7
-        with: { name: 'RSP-550-${{ matrix.name }}', path: 'rsp550/out/RSP-550-*', if-no-files-found: error }
+        with: { name: 'RSP-550-${{ matrix.name }}', path: 'rsp550/out/*', if-no-files-found: error }
+
+  # Puts the three installers on one download page (a pre-release, so VoxBox's own releases stay "Latest").
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/rsp550'
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'RSP-550-*', merge-multiple: true, path: out }
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          ls -l out
+          gh release delete rsp550-latest --cleanup-tag -y || true
+          gh release create rsp550-latest out/* --prerelease --target "$GITHUB_SHA" --title "RSP-550 (latest build)" \
+            --notes "One-click installers for the RSP-550 plug-in, built from the rsp550 branch ($GITHUB_SHA).
+
+          - **Mac:** RSP-550-*-Mac.pkg installs VST3, AU and the app. It is not signed with an Apple ID yet: the first time, right-click it and choose Open (or System Settings > Privacy & Security > Open Anyway).
+          - **Windows:** RSP-550-*-Windows-Setup.exe installs the VST3 and the app. If SmartScreen warns, choose More info > Run anyway.
+          - **Linux:** rsp550_*_amd64.deb (\`sudo apt install ./rsp550_*_amd64.deb\`)."
