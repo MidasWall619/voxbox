@@ -181,7 +181,7 @@ public:
             if (nb == 4) addPct (p + ".pan", "Pan", g, b % 2 == 0 ? 20 : 80);
             addPct (p + ".mix", "Mix Level", g, 70);
         }
-        if (nb == 2) add ({ "xover", "Crossover Freq", "Crossover", 0, 10, 4, fmt::xover });
+        if (nb == 2) add ({ "xover", "Crossover Freq", "Crossover", 0, 8, 4, fmt::xover });
         addLevels();
         for (auto& d : line) d.init (145.0f);
     }
@@ -308,9 +308,9 @@ public:
         else addPct ("ph.rate", "Phasing Rate", g, 20, 1, 100);
         addPct ("ph.depth", "Phasing Depth", g, 70);
         addPct ("ph.manual", "Manual", g, 40);
-        add ({ "ph.res", "Resonance", g, -100, 100, 40, fmt::signedPct });
+        add ({ "ph.res", "Resonance", g, 0, 100, 70, [] (int v) { return std::to_string (v * 2 - 100) + "%"; } });
         add ({ "ph.step", "Step Rate", g, 0, 100, 100, fmt::plain });
-        add ({ "ph.phase", "Modulation Phase", g, -180, 180, 90, [] (int v) { return std::to_string (v) + "deg"; } });
+        add ({ "ph.phase", "Modulation Phase", g, 0, 36, 27, [] (int v) { return std::to_string (v * 10 - 180) + "deg"; } });
         addPct ("ph.trem", "Tremolo Depth", g, 0);
         addLevels (false);
     }
@@ -335,10 +335,10 @@ protected:
         }
         depth = pct (get ("ph.depth")) * 5.0f; // sweep range in octaves (assumed)
         manualHz = 60.0f * std::pow (2.0f, pct (get ("ph.manual")) * 6.0f);
-        res = static_cast<float> (get ("ph.res")) * 0.0085f;
+        res = static_cast<float> (get ("ph.res") * 2 - 100) * 0.0085f;
         const int st = get ("ph.step");
         steps = st >= 100 ? 0 : 2 + st;
-        phaseOff = static_cast<float> (get ("ph.phase")) / 360.0f;
+        phaseOff = static_cast<float> (get ("ph.phase") * 10 - 180) / 360.0f;
         trem = pct (get ("ph.trem"));
         total = pct (get ("total"));
     }
@@ -385,8 +385,8 @@ public:
         addPct ("fl.depth", "Flanging Depth", g, 70);
         addPct ("fl.manual", "Manual", g, 40);
         addChoice ("fl.resmode", "Resonance Mode", g, { "Mixed", "Unmixed" });
-        add ({ "fl.res", "Resonance", g, -100, 100, 50, fmt::signedPct });
-        add ({ "fl.phase", "Modulation Phase", g, -180, 180, 90, [] (int v) { return std::to_string (v) + "deg"; } });
+        add ({ "fl.res", "Resonance", g, 0, 100, 75, [] (int v) { return std::to_string (v * 2 - 100) + "%"; } });
+        add ({ "fl.phase", "Modulation Phase", g, 0, 36, 27, [] (int v) { return std::to_string (v * 10 - 180) + "deg"; } });
         addPct ("fl.mix", "Mix Level", g, 100);
         addPct ("fl.trem", "Tremolo Depth", g, 0);
         addChoice ("fl.direct", "Direct Mix", g, { "Cut", "Mix" }, 1);
@@ -401,8 +401,8 @@ protected:
         depth = pct (get ("fl.depth"));
         manualMs = 0.25f * std::pow (2.0f, pct (get ("fl.manual")) * 5.0f); // 0.25 .. 8 ms (assumed)
         unmixed = get ("fl.resmode") == 1;
-        res = static_cast<float> (get ("fl.res")) * 0.009f;
-        phaseOff = static_cast<float> (get ("fl.phase")) / 360.0f;
+        res = static_cast<float> (get ("fl.res") * 2 - 100) * 0.009f;
+        phaseOff = static_cast<float> (get ("fl.phase") * 10 - 180) / 360.0f;
         mix = pct (get ("fl.mix")); trem = pct (get ("fl.trem"));
         mixDirect = get ("fl.direct") == 1;
         total = pct (get ("total"));
@@ -476,10 +476,10 @@ public:
     {
         const std::string g = "Rotary";
         addChoice ("rot.speed", "Speed Select", g, { "Slow", "Fast" });
-        auto fast = [] (int v) { char b[16]; std::snprintf (b, sizeof b, "%.2fHz", 5.0 + 0.05 * v); return std::string (b); };
+        auto fast = [] (int v) { char b[16]; std::snprintf (b, sizeof b, "%.2fHz", 5.0 + 0.05 * (v - 1)); return std::string (b); };
         auto slow = [] (int v) { char b[16]; std::snprintf (b, sizeof b, "%.2fHz", 0.05 * v); return std::string (b); };
-        add ({ "rot.hornfast", "Horn Speed Fast", g, 0, 99, 34, fast });
-        add ({ "rot.rotorfast", "Rotor Speed Fast", g, 0, 99, 20, fast });
+        add ({ "rot.hornfast", "Horn Speed Fast", g, 1, 100, 35, fast });
+        add ({ "rot.rotorfast", "Rotor Speed Fast", g, 1, 100, 21, fast });
         add ({ "rot.hornslow", "Horn Speed Slow", g, 1, 100, 16, slow });
         add ({ "rot.rotorslow", "Rotor Speed Slow", g, 1, 100, 12, slow });
         addPct ("rot.risehorn", "Rise Time Horn", g, 30, 1, 100);
@@ -489,7 +489,7 @@ public:
         add ({ "rot.bal", "Mix Balance", g, 10, 90, 50, fmt::plain });
         addSwitch ("od.on", "OverDrive", "OverDrive", onMic ? 1 : 0);
         addPct ("od.gain", "Gain", "OverDrive", 50);
-        addPct ("od.drive", "Drive", "OverDrive", 30, 1, 100);
+        addPct ("od.drive", "Drive", "OverDrive", 30, 0, 100);
         addPct ("od.level", "Level", "OverDrive", 60);
         addLevels (false);
         for (auto& d : dl) d.init (20.0f);
@@ -499,8 +499,8 @@ protected:
     void update() override
     {
         fastSel = get ("rot.speed") == 1;
-        hornFast = 5.0f + 0.05f * static_cast<float> (get ("rot.hornfast"));
-        rotorFast = 5.0f + 0.05f * static_cast<float> (get ("rot.rotorfast"));
+        hornFast = 5.0f + 0.05f * static_cast<float> (get ("rot.hornfast") - 1);
+        rotorFast = 5.0f + 0.05f * static_cast<float> (get ("rot.rotorfast") - 1);
         hornSlow = 0.05f * static_cast<float> (get ("rot.hornslow"));
         rotorSlow = 0.05f * static_cast<float> (get ("rot.rotorslow"));
         riseH = onePoleCoef (pctToSeconds (get ("rot.risehorn"), 0.1f, 8.0f));

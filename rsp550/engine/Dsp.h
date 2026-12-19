@@ -200,11 +200,22 @@ inline float fbHpfHz (int i)
     return t[std::clamp (i, 0, 12)];
 }
 // Crossover 400 Hz .. 4 kHz.
+// Crossover Frequency 0..8 = 400 Hz .. 4 kHz (9 steps; spacing assumed geometric).
 inline float crossoverHz (int i)
 {
-    static const float t[11] = { 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000 };
-    return t[std::clamp (i, 0, 10)];
+    static const float t[9] = { 400, 530, 710, 950, 1300, 1700, 2200, 3000, 4000 };
+    return t[std::clamp (i, 0, 8)];
 }
+// Gate step laws. End points are from the Algorithm Guide; the curve between
+// them is assumed exponential until measured.
+inline float expStep (int i, int lo, int hi, float a, float b)
+{
+    const float t = static_cast<float> (std::clamp (i, lo, hi) - lo) / static_cast<float> (hi - lo);
+    return a * std::pow (b / a, t);
+}
+inline float gateHoldMs (int i) { return expStep (i, 0, 127, 100.0f, 7500.0f); }    // 100 ms .. 7.5 s
+inline float gateAttackMs (int i) { return expStep (i, 1, 78, 10.0f, 1200.0f); }    // 10 ms .. 1.2 s
+inline float gateReleaseMs (int i) { return expStep (i, 1, 121, 10.0f, 7500.0f); }  // 10 ms .. 7.5 s
 // Reverb time index 1..247 to seconds, 0.1 .. 480 s. The unit's exact curve is
 // unknown; this piecewise law hits both end points with 247 steps.
 inline float reverbTimeS (int i)

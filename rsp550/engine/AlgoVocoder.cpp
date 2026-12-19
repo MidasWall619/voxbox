@@ -14,7 +14,7 @@ public:
         addPct ("voc.gate", "Gate Threshold", g, 10);
         addPct ("voc.mic", "Mic Mix Level", g, 0);
         addPct ("voc.hiss", "Hiss Mix Level", g, 20);
-        static const char* names[kBands] = { "200Hz", "320Hz", "600Hz", "800Hz", "1.2kHz", "1.8kHz", "2.7kHz", "4.4kHz" };
+        static const char* names[kBands] = { "200Hz", "320Hz", "500Hz", "800Hz", "1kHz", "1.8kHz", "2.7kHz", "4.4kHz" };
         for (int b = 0; b < kBands; ++b) addPct ("voc.b" + std::to_string (b + 1), std::string ("Character ") + names[b], "Voice Character", 80);
         addSwitch ("voc.hold", "Character Hold", g, 0);
         addLevels (false);
@@ -23,7 +23,7 @@ public:
 protected:
     void update() override
     {
-        static const float hz[kBands] = { 200, 320, 600, 800, 1200, 1800, 2700, 4400 };
+        static const float hz[kBands] = { 200, 320, 500, 800, 1000, 1800, 2700, 4400 };
         for (int b = 0; b < kBands; ++b)
         {
             ana[b].bandPass (hz[b], 5.0f); syn[b].bandPass (hz[b], 5.0f);

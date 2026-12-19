@@ -93,7 +93,10 @@ private:
 
     juce::ComboBox programBox, algorithmBox, bypassModeBox, storeTarget;
     juce::TextEditor nameEdit;
-    juce::TextButton storeButton { "STORE" };
+    juce::TextButton storeButton { "STORE" }, sysexButton { "SYSEX" };
+    juce::Label statusLine;
+    std::unique_ptr<juce::FileChooser> chooser;
+    void showSysexMenu();
     juce::ToggleButton bypassButton { "BYPASS" };
     juce::Slider inputKnob;
     juce::Label inputLabel;

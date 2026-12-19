@@ -25,6 +25,7 @@ juce::Colour colourFor (const juce::String& group)
 }
 
 juce::String padded (int n) { return juce::String (n).paddedLeft ('0', 3); }
+constexpr int kBypassItem = 1000;
 
 } // namespace
 
@@ -266,11 +267,13 @@ void PerformanceStrip::reload()
     target.addItem ("(none)", 1);
     for (size_t i = 0; i < params.size(); ++i)
         target.addItem (juce::String (params[i].def.group) + ": " + juce::String (params[i].def.label), static_cast<int> (i) + 2);
+    target.addItem ("Bypass", kBypassItem);
 
     source.setSelectedId (static_cast<int> (ca.source) + 1, juce::dontSendNotification);
     cc.setSelectedId (ca.cc + 1, juce::dontSendNotification);
     cc.setEnabled (ca.source == rsp::CtlSource::CC);
-    target.setSelectedId (ca.target >= 0 && ca.target < static_cast<int> (params.size()) ? ca.target + 2 : 1, juce::dontSendNotification);
+    target.setSelectedId (ca.target == rsp::ControlAssign::kTargetBypass ? kBypassItem
+                          : ca.target >= 0 && ca.target < static_cast<int> (params.size()) ? ca.target + 2 : 1, juce::dontSendNotification);
 
     if (ca.target >= 0 && ca.target < static_cast<int> (params.size()))
     {
@@ -290,7 +293,7 @@ void PerformanceStrip::push()
     auto ca = proc.editBuffer().controls[static_cast<size_t> (slot)];
     ca.source = static_cast<rsp::CtlSource> (juce::jmax (0, source.getSelectedId() - 1));
     ca.cc = juce::jmax (0, cc.getSelectedId() - 1);
-    const int newTarget = target.getSelectedId() - 2;
+    const int newTarget = target.getSelectedId() == kBypassItem ? rsp::ControlAssign::kTargetBypass : target.getSelectedId() - 2;
     if (newTarget != ca.target)
     {
         ca.target = newTarget;
@@ -356,6 +359,12 @@ RSP550Editor::RSP550Editor (RSP550Processor& p) : AudioProcessorEditor (p), proc
     addAndMakeVisible (storeTarget);
     storeButton.onClick = [this] { if (storeTarget.getSelectedId() > 0) proc.storeProgram (storeTarget.getSelectedId()); };
     addAndMakeVisible (storeButton);
+    sysexButton.setTooltip ("Load or save .syx files, and exchange programs with a real RSP-550 over MIDI");
+    sysexButton.onClick = [this] { showSysexMenu(); };
+    addAndMakeVisible (sysexButton);
+    statusLine.setFont (juce::FontOptions (11.0f));
+    statusLine.setColour (juce::Label::textColourId, kDim);
+    addAndMakeVisible (statusLine);
 
     bypassButton.setColour (juce::ToggleButton::tickColourId, juce::Colour (0xffd04a3a));
     addAndMakeVisible (bypassButton);
@@ -400,6 +409,44 @@ RSP550Editor::~RSP550Editor()
 {
     proc.onProgramChanged = nullptr;
     setLookAndFeel (nullptr);
+}
+
+void RSP550Editor::showSysexMenu()
+{
+    juce::PopupMenu m, dev;
+    m.addItem (1, "Load .syx file...");
+    m.addItem (2, "Save all programs as .syx...");
+    m.addItem (3, "Save current program as .syx...");
+    m.addSeparator();
+    m.addItem (4, "Request all programs from the unit (MIDI out)");
+    m.addItem (5, "Send current program to the unit (MIDI out)");
+    for (int d = 0; d < 16; ++d) dev.addItem (100 + d, "Device ID " + juce::String (d + 1), true, proc.deviceId == d);
+    m.addSubMenu ("Unit's Device ID", dev);
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (sysexButton), [this] (int r)
+    {
+        if (r >= 100) { proc.deviceId = r - 100; return; }
+        if (r == 4) { proc.requestDumpFromUnit(); return; }
+        if (r == 5) { proc.sendEditBufferToUnit(); return; }
+        if (r < 1 || r > 3) return;
+        const bool load = r == 1;
+        chooser = std::make_unique<juce::FileChooser> (load ? "Load RSP-550 SysEx" : "Save RSP-550 SysEx",
+                                                       juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+                                                           .getChildFile (r == 3 ? juce::String (proc.editBuffer().name).trim() + ".syx" : "RSP-550 bank.syx"),
+                                                       "*.syx");
+        const int chooserFlags = juce::FileBrowserComponent::canSelectFiles
+                          | (load ? juce::FileBrowserComponent::openMode : juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting);
+        chooser->launchAsync (chooserFlags, [this, r] (const juce::FileChooser& fc)
+        {
+            const auto f = fc.getResult();
+            if (f == juce::File()) return;
+            if (r == 1) proc.importSyx (f);
+            else
+            {
+                const bool ok = r == 2 ? proc.exportBank (f) : proc.exportEditBuffer (f);
+                proc.sysexStatus = ok ? "Saved " + f.getFileName() : "Could not write " + f.getFileName();
+            }
+        });
+    });
 }
 
 void RSP550Editor::fillProgramBox()
@@ -491,6 +538,8 @@ void RSP550Editor::resized()
     top.removeFromRight (4);
     bypassButton.setBounds (top.removeFromRight (78));
     top.removeFromRight (12);
+    sysexButton.setBounds (top.removeFromRight (64).withSizeKeepingCentre (64, 28));
+    top.removeFromRight (4);
     storeButton.setBounds (top.removeFromRight (64).withSizeKeepingCentre (64, 28));
     top.removeFromRight (4);
     storeTarget.setBounds (top.removeFromRight (84).withSizeKeepingCentre (84, 26));
@@ -502,6 +551,7 @@ void RSP550Editor::resized()
     algorithmBox.setBounds (top.withSizeKeepingCentre (top.getWidth(), 28));
 
     auto bottom = r.removeFromBottom (170).reduced (6, 4);
+    statusLine.setBounds (r.removeFromBottom (16).reduced (10, 0));
     const int pw = bottom.getWidth() / 4;
     for (auto& p : perf) if (p) p->setBounds (bottom.removeFromLeft (pw));
 
@@ -537,6 +587,7 @@ void RSP550Editor::timerCallback()
     meterL = juce::jmax (l, meterL * 0.85f);
     meterR = juce::jmax (r, meterR * 0.85f);
     repaint (meterArea.expanded (2, 12));
+    if (statusLine.getText() != proc.sysexStatus) statusLine.setText (proc.sysexStatus, juce::dontSendNotification);
 
     // Pick up changes from MIDI control, automation or Control Assign (~10 Hz).
     if (++refreshTick % 3 != 0) return;

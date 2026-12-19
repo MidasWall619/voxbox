@@ -88,10 +88,13 @@ public:
             addMs (p + ".time", "Delay Time", g, 1, 2700, times[i]);
             if (i >= 2) addPct (p + ".pan", "Pan", g, i == 2 ? 20 : 80);
             addPct (p + ".mix", "Mix Level", g, 70);
+            if (i < 2)
+            {
+                addChoice (p + ".wave", "LFO Waveform", g, { "Tri", "Sin" });
+                addPct (p + ".prate", "Pan Rate", g, i == 0 ? 30 : 45, 1, 100);
+                addPct (p + ".pdepth", "Pan Depth", g, 80);
+            }
         }
-        addChoice ("pan.wave", "LFO Waveform", "Auto Pan", { "Tri", "Sin" });
-        addPct ("pan.rate", "Rate", "Auto Pan", 30, 1, 100);
-        addPct ("pan.depth", "Depth", "Auto Pan", 80);
         addSwitch ("fb.on", "Feedback", "Feedback", 1);
         addMs ("fb.pos", "Position", "Feedback", 1, 2700, 600);
         addPct ("fb.level", "Level", "Feedback", 30, 0, 120);
@@ -114,8 +117,12 @@ protected:
             taps[i].mix = pct (get (p + ".mix"));
             if (i >= 2) panGains (get (p + ".pan"), taps[i].gl, taps[i].gr);
         }
-        lfo.sine = get ("pan.wave") == 1; lfo.setHz (rateToHz (get ("pan.rate"), 0.05f, 8.0f));
-        panDepth = pct (get ("pan.depth"));
+        for (int i = 0; i < 2; ++i)
+        {
+            const std::string p = "tap" + std::to_string (i + 1);
+            lfo[i].sine = get (p + ".wave") == 1; lfo[i].setHz (rateToHz (get (p + ".prate"), 0.05f, 8.0f));
+            panDepth[i] = pct (get (p + ".pdepth"));
+        }
         fbOn = get ("fb.on") != 0;
         fbSamples = msToSamples (static_cast<float> (get ("fb.pos")));
         fbLevel = fbGain (get ("fb.level"));
@@ -129,7 +136,7 @@ protected:
     {
         for (int s = 0; s < n; ++s)
         {
-            const float m = lfo.next() * panDepth; // -1..1
+            const float m0 = lfo[0].next() * panDepth[0], m1 = lfo[1].next() * panDepth[1]; // -1..1
             float fb = 0;
             if (fbOn)
             {
@@ -144,7 +151,7 @@ protected:
                 const float y = line.read (taps[i].samples) * taps[i].mix;
                 if (i < 2)
                 {
-                    const float pos = clampf (0.5f + 0.5f * (i == 0 ? m : -m), 0.0f, 1.0f) * 0.5f * kPi;
+                    const float pos = clampf (0.5f + 0.5f * (i == 0 ? m0 : -m1), 0.0f, 1.0f) * 0.5f * kPi;
                     ol += y * std::cos (pos); orr += y * std::sin (pos);
                 }
                 else { ol += y * taps[i].gl; orr += y * taps[i].gr; }
@@ -155,8 +162,8 @@ protected:
     }
 private:
     struct Tap { bool on = true; float samples = 1, mix = 0, gl = 0.7f, gr = 0.7f; } taps[4];
-    DelayLine line; Lfo lfo; HfDamp damp; Biquad hpf; Eq3 eq;
-    bool fbOn = true, hpfOn = false; float fbSamples = 1, fbLevel = 0, panDepth = 0, direct = 1, total = 1;
+    DelayLine line; Lfo lfo[2]; HfDamp damp; Biquad hpf; Eq3 eq;
+    bool fbOn = true, hpfOn = false; float fbSamples = 1, fbLevel = 0, panDepth[2] {}, direct = 1, total = 1;
 };
 
 // ---------------------------------------------------------------------------
@@ -235,7 +242,7 @@ public:
         addPct ("tmp.fb", "Feedback", "Tempo Delay", 35, 0, 120);
         addHfDamp ("tmp", "Tempo Delay");
         add ({ "tmp.hpf", "Feedback HPF", "Tempo Delay", 0, 12, 0, fmt::fbHpf });
-        add ({ "tmp.sep", "Separation", "Tempo Delay", -100, 100, 50, fmt::signedPct });
+        add ({ "tmp.sep", "Separation", "Tempo Delay", 0, 100, 75, [] (int v) { return std::to_string (v * 2 - 100) + "%"; } });
         addPct ("tmp.mix", "Mix Level", "Tempo Delay", 60);
         addSwitch ("mod.on", "Modulation", "Modulation", 0);
         addChoice ("mod.wave", "LFO Waveform", "Modulation", { "Tri", "Sin" });
@@ -259,7 +266,7 @@ protected:
         fb = fbGain (get ("tmp.fb"));
         damp.set (get ("tmp.hff"), get ("tmp.hfl")); dampB.set (get ("tmp.hff"), get ("tmp.hfl"));
         const float hz = tables::fbHpfHz (get ("tmp.hpf")); hpfOn = hz > 0; if (hpfOn) { hpf.highPass (hz); hpfB.highPass (hz); }
-        sep = static_cast<float> (get ("tmp.sep")) * 0.01f;
+        sep = static_cast<float> (get ("tmp.sep") * 2 - 100) * 0.01f;
         mix = pct (get ("tmp.mix"));
         modOn = get ("mod.on") != 0; lfo.sine = get ("mod.wave") == 1;
         lfo.setHz (rateToHz (get ("mod.rate"), 0.05f, 10.0f));
@@ -309,7 +316,7 @@ class SimpleDelay : public Algorithm
 public:
     SimpleDelay() : Algorithm (176, "Simple Delay", "Delay")
     {
-        addMs ("dly.time", "Delay Time", "Delay", 1, 2600, 300);
+        addMs ("dly.time", "Delay Time", "Delay", 0, 2600, 300);
         addPct ("dly.fb", "Feedback", "Delay", 30, 0, 120);
         addPct ("dly.mix", "Mix Level", "Delay", 60);
         addLevels();

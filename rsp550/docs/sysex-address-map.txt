@@ -1,0 +1,533 @@
+# Transcribed from RSP-550 Owner's Manual pp.51-66 (Tables 1-39, 1A-39A)
+# P <par> <name> <min> <max>   (pair = LSB at par, MSB at par+1, range on the MSB line)
+ALG 161 Hall 1 | code 24 | bits p=EQ q=Gate
+P 4 EQ:High Level 0 48
+P 5 EQ:Mid Frequency 0 14
+P 6 EQ:Mid Level 0 48
+P 7 EQ:Low Level 0 48
+P 8 EQ:Total Level 0 48
+P 9 Gate:Threshold Level 1 100
+P 10 Gate:Hold Time 0 127
+P 11 Gate:Attack Time 1 78
+P 12 Gate:Release Time 1 121
+P 13 Gate:Leftover 0 100
+PAIR 14 Rev:Reverb Time 1 247
+PAIR 16 Rev:Pre Delay 0 450
+P 18 Rev:HF Damp Frequency 0 7
+P 19 Rev:HF Damp Level 0 4
+P 20 Rev:Diffusion 1 12
+PAIR 21 Rev:ER Pre Delay 0 450
+P 23 Rev:ER Level 0 100
+P 24 Rev:Reverb Level 0 100
+P 25 Rev:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev:Reverb Time | Rev:Reverb Level | Gate:on/off | Gate:Hold Time | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 162 Hall 2 | code 25 | bits p=EQ
+P 4 EQ:High Level 0 48
+P 5 EQ:Mid Frequency 0 14
+P 6 EQ:Mid Level 0 48
+P 7 EQ:Low Level 0 48
+P 8 EQ:Total Level 0 48
+PAIR 14 Rev:Reverb Time 1 247
+PAIR 16 Rev:Pre Delay 0 450
+P 18 Rev:HF Damp Frequency 0 7
+P 19 Rev:HF Damp Level 0 4
+P 20 Rev:Diffusion 1 12
+P 24 Rev:Reverb Level 0 100
+P 25 Rev:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev:Reverb Time | Rev:Reverb Level | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 163 Hall 3 | code 26 | bits p=EQ
+=EQ
+PAIR 14 Rev:Reverb Time 1 247
+PAIR 16 Rev:Pre Delay 0 450
+P 18 Rev:HF Damp Frequency 0 7
+P 19 Rev:HF Damp Level 0 4
+P 20 Rev:Diffusion 1 12
+PAIR 21 Rev:ER Pre Delay 0 450
+P 23 Rev:ER Level 0 100
+P 24 Rev:Reverb Level 0 100
+P 25 Rev:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev:Reverb Time | Rev:Reverb Level | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 164 Room 1 | code 27 | bits p=EQ q=Gate | same-as 161
+ALG 165 Room 2 | code 28 | bits p=EQ | same-as 162
+ALG 166 Plate 1 | code 29 | bits p=EQ q=Gate
+=EQ
+=GATE
+PAIR 14 Rev:Reverb Time 1 247
+PAIR 16 Rev:Pre Delay 0 450
+P 18 Rev:HF Damp Frequency 0 7
+P 19 Rev:HF Damp Level 0 4
+P 20 Rev:Diffusion 1 12
+P 24 Rev:Reverb Level 0 100
+P 25 Rev:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev:Reverb Time | Rev:Reverb Level | Gate:on/off | Gate:Hold Time | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 167 Plate 2 | code 30 | bits p=EQ | same-as 162
+ALG 168 Gate Reverb | code 16 | bits q=EQ
+P 3 EQ:High Level 0 48
+P 4 EQ:Mid Frequency 0 14
+P 5 EQ:Mid Level 0 48
+P 6 EQ:Low Level 0 48
+P 7 EQ:Total Level 0 48
+P 8 Rev:Gate Mode 0 2
+PAIR 9 Rev:Gate Time 10 600
+PAIR 11 Rev:Pre Delay 0 450
+P 13 Rev:Density 1 20
+P 14 Rev:Thickness 0 100
+PAIR 15 Rev:Accent Delay 0 200
+P 17 Rev:Accent Level 0 100
+P 18 Rev:Reverb Level 0 100
+P 19 Rev:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev:Gate Time | Rev:Density | Rev:Thickness | Rev:Accent Level | Rev:Reverb Level | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 169 Reverse Gate | code 17 | bits q=EQ | same-as 168
+P 8 Rev:Gate Mode 0 1
+ALG 170 Ambience | code 15 | bits p=Ambience q=Edge r=EQ
+=EQ
+P 9 Edge:Sensitivity 0 100
+P 10 Edge:Release Time 0 100
+P 11 Edge:Mix Level 0 100
+PAIR 12 Amb:Pre Delay 0 140
+P 14 Amb:ER Level 0 100
+P 15 Amb:Mix Level 0 100
+P 16 Amb:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Total Level | Bypass
+ALG 171 Mod Reverb | code 36 | bits p=EQ q=Modulation
+P 11 EQ:High Level 0 48
+P 12 EQ:Mid Frequency 0 14
+P 13 EQ:Mid Level 0 48
+P 14 EQ:Low Level 0 48
+P 15 EQ:Total Level 0 48
+P 16 Mod:LFO Waveform 0 1
+P 17 Mod:Rate 1 100
+P 18 Mod:Depth 0 100
+PAIR 36 Rev:Reverb Time 1 247
+PAIR 38 Rev:Pre Delay 0 140
+P 40 Rev:Filter LPF 0 14
+P 41 Rev:Filter HPF 0 15
+P 42 Rev:HF Damp Frequency 0 7
+P 43 Rev:HF Damp Level 0 4
+P 45 Rev:Reverb Level 0 100
+P 46 Rev:Cross Mix 0 100
+P 47 Rev:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev:Reverb Time | Rev:Reverb Level | Rev:Cross Mix | Mod:on/off | Mod:Rate | Mod:Depth | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 172 8 Tap Delay | code 31 | bits12 j=EQ k=Tap8 | bits13 l=Tap7 m=Tap6 n=Tap5 o=Tap4 p=Tap3 q=Tap2 r=Tap1
+TAPS 8 1 2700 120
+P 41 EQ:High Level 0 48
+P 42 EQ:Mid Frequency 0 14
+P 43 EQ:Mid Level 0 48
+P 44 EQ:Low Level 0 48
+P 45 EQ:Total Level 0 48
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Tap1:on/off | Tap1:Feedback | Tap1:Mix Level | Tap2:on/off | Tap2:Feedback | Tap2:Mix Level | Tap3:on/off | Tap3:Feedback | Tap3:Mix Level | Tap4:on/off | Tap4:Feedback | Tap4:Mix Level | Tap5:on/off | Tap5:Feedback | Tap5:Mix Level | Tap6:on/off | Tap6:Feedback | Tap6:Mix Level | Tap7:on/off | Tap7:Feedback | Tap7:Mix Level | Tap8:on/off | Tap8:Feedback | Tap8:Mix Level | Total Level | Bypass
+# TAPS n: tap k uses Par 5k-4 (time LSB), 5k-3 (MSB), 5k-2 Feedback 0-120, 5k-1 Pan 0-100, 5k Mix 0-100
+ALG 173 4 Tap Delay | code 32 | bits13 m=EQ n=Feedback o=Tap4 p=Tap3 q=Tap2 r=Tap1
+PAIR 1 Tap1:Delay Time 1 2700
+P 3 Tap1:Mix Level 0 100
+P 4 Tap1:LFO Waveform 0 1
+P 5 Tap1:Pan Rate 1 100
+P 6 Tap1:Pan Depth 0 100
+PAIR 7 Tap2:Delay Time 1 2700
+P 9 Tap2:Mix Level 0 100
+P 10 Tap2:LFO Waveform 0 1
+P 11 Tap2:Pan Rate 1 100
+P 12 Tap2:Pan Depth 0 100
+PAIR 13 Tap3:Delay Time 1 2700
+P 15 Tap3:Pan 0 100
+P 16 Tap3:Mix Level 0 100
+PAIR 17 Tap4:Delay Time 1 2700
+P 19 Tap4:Pan 0 100
+P 20 Tap4:Mix Level 0 100
+PAIR 21 FB:Position 1 2700
+P 23 FB:Feedback 0 120
+P 24 FB:HF Damp Frequency 0 7
+P 25 FB:HF Damp Level 0 4
+P 26 FB:FB Filter 0 12
+P 41 EQ:High Level 0 48
+P 42 EQ:Mid Frequency 0 14
+P 43 EQ:Mid Level 0 48
+P 44 EQ:Low Level 0 48
+P 45 EQ:Total Level 0 48
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Tap1:on/off | Tap1:Mix Level | Tap2:on/off | Tap2:Mix Level | Tap3:on/off | Tap3:Mix Level | Tap4:on/off | Tap4:Mix Level | FB:on/off | FB:Level | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 174 Stereo Delay | code 5 | bits p=EQ q=Modulation
+PAIR 5 Delay Time 1 1300
+P 7 Dly:Feedback 0 120
+P 8 Dly:Cross Feedback 0 120
+P 9 Dly:HF Damp Frequency 0 7
+P 10 Dly:HF Damp Level 0 4
+P 11 Dly:FB Filter 0 12
+P 12 Dly:Mix Level 0 100
+P 13 Dly:Direct Level 0 100
+P 14 Mod:LFO Waveform 0 1
+P 15 Mod:Rate 1 100
+P 16 Mod:Depth 0 100
+P 17 Mod:LR Polarity 0 1
+P 18 EQ:High Level 0 48
+P 19 EQ:Mid Frequency 0 14
+P 20 EQ:Mid Level 0 48
+P 21 EQ:Low Level 0 48
+P 22 EQ:Total Level 0 48
+P 50 Total Level 0 100
+EXT Dly:Feedback | Dly:Mix Level | Mod:on/off | Mod:Rate | Mod:Depth | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 175 Tempo Delay | code 33 | bits p=EQ q=Modulation
+PAIR 4 Dly:Tempo 46 280
+P 6 Dly:Interval 0 5
+P 7 Dly:Feedback 0 120
+P 9 Dly:HF Damp Frequency 0 7
+P 10 Dly:HF Damp Level 0 4
+P 11 Dly:FB Filter 0 12
+P 12 Dly:Separation 0 100
+P 13 Dly:Mix Level 0 100
+P 14 Dly:Direct Level 0 100
+P 16 Mod:LFO Waveform 0 1
+P 17 Mod:Rate 1 100
+P 18 Mod:Depth 0 100
+P 21 EQ:High Level 0 48
+P 22 EQ:Mid Frequency 0 14
+P 23 EQ:Mid Level 0 48
+P 24 EQ:Low Level 0 48
+P 25 EQ:Total Level 0 48
+P 50 Total Level 0 100
+NOTE 175: byte 46H = Tempo Control 0 No Control / 1 Control SW / 2 MIDI Tempo Clock; ext controls 1-4 ignored
+EXT
+ALG 176 Simple Delay | code 3 | bits
+PAIR 1 Delay Time 0 2600
+P 7 Feedback 0 120
+P 12 Mix Level 0 100
+P 13 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Total Level | Bypass
+ALG 177 Penta Chorus | code 11 | bits
+P 1 Chorus Mode 0 4
+P 2 LFO Waveform 0 1
+P 3 Pre Delay 0 125
+P 4 Chorus Rate 1 100
+P 5 Chorus Depth 0 100
+P 6 Separation 0 100
+P 7 Chorus Tone 0 48
+P 8 Chorus Level 0 100
+P 9 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Chorus Rate | Chorus Depth | Chorus Level | Total Level | Bypass
+ALG 178 Space Chorus | code 12 | bits
+P 1 Space Mode 0 3
+P 2 Direct Mix 0 1
+P 50 Total Level 0 100
+EXT Total Level | Bypass
+ALG 179 Stereo Chorus | code 13 | bits q=EQ
+P 3 EQ:High Level 0 48
+P 4 EQ:Mid Frequency 0 14
+P 5 EQ:Mid Level 0 48
+P 6 EQ:Low Level 0 48
+P 7 EQ:Total Level 0 48
+P 8 Cho:Chorus Mode 0 1
+P 9 Cho:LFO Waveform 0 1
+P 10 Cho:Pre Delay 0 125
+P 11 Cho:Rate 1 100
+P 12 Cho:Depth 0 100
+P 13 Cho:Mix Level 0 100
+P 14 Cho:Direct Level 0 100
+P 50 Total Level 0 100
+EXT Cho:Rate | Cho:Depth | Cho:Mix Level | EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Total Level | Bypass
+ALG 180 4 Band Chorus | code 14 | bits o=High p=H-Mid q=L-Mid r=Low
+# band k (Low,L-M,H-M,Hi) at base 5+6k: LFO Waveform 0-1, Pre Delay 0-125, Rate 1-100, Depth 0-100, Pan 0-100, Mix Level 0-100
+BANDS 4 5
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Low:on/off | Low:Rate | Low:Depth | Low:Mix Level | L-Mid:on/off | L-Mid:Rate | L-Mid:Depth | L-Mid:Mix Level | H-Mid:on/off | H-Mid:Rate | H-Mid:Depth | H-Mid:Mix Level | High:on/off | High:Rate | High:Depth | High:Mix Level | Total Level | Bypass
+ALG 181 2 Band Chorus | code 18 | bits q=High r=Low
+P 5 Low:LFO Waveform 0 1
+P 6 Low:Pre Delay 0 125
+P 7 Low:Rate 1 100
+P 8 Low:Depth 0 100
+P 10 Low:Mix Level 0 100
+P 11 High:LFO Waveform 0 1
+P 12 High:Pre Delay 0 125
+P 13 High:Rate 1 100
+P 15 High:Depth 0 100
+P 16 High:Mix Level 0 100
+P 48 Crossover Frequency 0 8
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Low:on/off | Low:Rate | Low:Depth | Low:Mix Level | High:on/off | High:Rate | High:Depth | High:Mix Level | Total Level | Bypass
+ALG 182 Ensemble | code 19 | bits
+P 1 Ensemble Mode 0 5
+P 50 Total Level 0 100
+EXT Total Level | Bypass
+ALG 183 Stereo Pitch Shifter | code 21 | bits q=Shift2 r=Shift1
+P 3 PS1:Shift Mode 0 1
+P 4 PS1:Chromatic 0 48
+P 5 PS1:Fine 0 100
+PAIR 6 PS1:Pre Delay 0 600
+P 8 PS1:Feedback 0 120
+P 9 PS1:Mix Level 0 100
+P 10 PS2:Shift Mode 0 1
+P 11 PS2:Chromatic 0 48
+P 12 PS2:Fine 0 100
+PAIR 13 PS2:Pre Delay 0 600
+P 15 PS2:Feedback 0 120
+P 16 PS2:Mix Level 0 100
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT PS1:on/off | PS1:Chromatic | PS1:Fine* | PS1:Mix Level | PS2:on/off | PS2:Chromatic | PS2:Fine* | PS2:Mix Level | Total Level | Bypass
+# Fine* as ext target has range 0-4800 (whole pitch in cents, Chromatic+Fine combined)
+ALG 184 Quad Pitch Shifter | code 22 | bits o=Shift4 p=Shift3 q=Shift2 r=Shift1
+P 5 PS1:Shift Mode 0 1
+P 6 PS1:Chromatic 0 48
+P 7 PS1:Fine 0 100
+PAIR 8 PS1:Pre Delay 0 600
+P 10 PS1:Mix Level 0 100
+P 11 PS1:Pan 0 100
+P 12 PS2:Shift Mode 0 1
+P 13 PS2:Chromatic 0 48
+P 14 PS2:Fine 0 100
+PAIR 15 PS2:Pre Delay 0 600
+P 17 PS2:Mix Level 0 100
+P 18 PS2:Pan 0 100
+P 19 PS3:Shift Mode 0 1
+P 20 PS3:Chromatic 0 48
+P 21 PS3:Fine 0 100
+PAIR 22 PS3:Pre Delay 0 600
+P 24 PS3:Mix Level 0 100
+P 25 PS3:Pan 0 100
+P 26 PS4:Shift Mode 0 1
+P 27 PS4:Chromatic 0 48
+P 28 PS4:Fine 0 100
+PAIR 29 PS4:Pre Delay 0 600
+P 31 PS4:Mix Level 0 100
+P 32 PS4:Pan 0 100
+P 33 PS4:Feedback 0 120
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT PS1:on/off | PS1:Chromatic | PS1:Fine* | PS1:Mix Level | PS2:on/off | PS2:Chromatic | PS2:Fine* | PS2:Mix Level | PS3:on/off | PS3:Chromatic | PS3:Fine* | PS3:Mix Level | PS4:on/off | PS4:Chromatic | PS4:Fine* | PS4:Mix Level | Total Level | Bypass
+ALG 185 2 Band Pitch Shifter | code 20 | bits o=Hi2 p=Hi1 q=Lo2 r=Lo1
+# voice k (Lo1,Lo2,Hi1,Hi2) at base 5+6k: Chromatic 0-48, Fine 0-100, PreDelay pair 0-600 (manual prints 125 for Hi2, taken as typo), Mix 0-100, Pan 0-100
+VOICES 4 5
+P 48 Crossover Freq 0 8
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Lo1:on/off | Lo1:Chromatic | Lo1:Fine* | Lo1:Mix Level | Lo2:on/off | Lo2:Chromatic | Lo2:Fine* | Lo2:Mix Level | Hi1:on/off | Hi1:Chromatic | Hi1:Fine* | Hi1:Mix Level | Hi2:on/off | Hi2:Chromatic | Hi2:Fine* | Hi2:Mix Level | Total Level | Bypass
+ALG 186 Multi Phaser | code 1 | bits
+P 1 Phasing Mode 0 5
+P 6 Phasing Rate 1 100
+P 7 Phasing Depth 0 100
+P 8 Manual 0 100
+P 9 Resonance 0 100
+P 10 Step Rate 0 100
+P 11 Modulation Phase 0 36
+P 12 Tremolo Depth 0 100
+P 50 Total Level 0 100
+EXT Phasing Rate | Phasing Depth | Manual | Resonance | Step Rate | Tremolo Depth | Total Level | Bypass
+ALG 187 Dynamic Phaser | code 10 | bits
+P 1 Phasing Mode 0 5
+P 2 Sensitivity 0 100
+P 3 LFO Rate MAX 1 100
+P 4 Control Range 0 100
+P 7 Phasing Depth 0 100
+P 8 Manual 0 100
+P 9 Resonance 0 100
+P 10 Step Rate 0 100
+P 11 Modulation Phase 0 36
+P 12 Tremolo Depth 0 100
+P 50 Total Level 0 100
+EXT Phasing Depth | Manual | Resonance | Step Rate | Tremolo Depth | Total Level | Bypass
+ALG 188 Stereo Flanger | code 2 | bits
+P 1 Flange Mode 0 1
+P 3 Flange Rate 1 100
+P 4 Flange Depth 0 100
+P 5 Flange Manual 0 100
+P 6 Resonance Mode 0 1
+P 7 Resonance 0 100
+P 8 Modulation Phase 0 36
+P 9 Mix Level 0 100
+P 10 Tremolo Depth 0 100
+P 11 Direct Mix 0 1
+P 50 Total Level 0 100
+EXT Flange Rate | Flange Depth | Flange Manual | Resonance | Tremolo Depth | Total Level | Bypass
+ALG 189 Enhancer | code 34 | bits q=Rch r=Lch
+P 3 Lch:Frequency 0 100
+P 4 Lch:Mix Balance 0 100
+P 5 Rch:Frequency 0 100
+P 6 Rch:Mix Balance 0 100
+P 50 Total Level 0 100
+EXT Lch:on/off | Lch:Frequency | Lch:Mix Balance | Rch:on/off | Rch:Frequency | Rch:Mix Balance | Total Level | Bypass
+ALG 190 Rotary 1 | code 39 | bits q=Over Drive
+P 5 Rot:Speed Select 0 1
+P 6 Rot:Horn Speed Fast 1 100
+P 7 Rot:Rotor Speed Fast 1 100
+P 8 Rot:Horn Speed Slow 1 100
+P 9 Rot:Rotor Speed Slow 1 100
+P 10 Rot:Rise Time Horn 1 100
+P 11 Rot:Rise Time Rotor 1 100
+P 12 Rot:Fall Time Horn 1 100
+P 13 Rot:Fall Time Rotor 1 100
+P 14 Rot:Mix Balance 10 90
+P 15 O.D:Gain 0 100
+P 16 O.D:Drive 0 100
+P 17 O.D:Level 0 100
+P 50 Total Level 0 100
+EXT Rot:Horn Speed* | Rot:Rotor Speed* | Rot:Fast/Slow | O.D:Gain | O.D:Drive | O.D:Level | Total Level | Bypass
+ALG 191 Rotary 2 | code 23 | bits q=Over Drive | same-as 190
+ALG 192 Vocoder | code 4 | bits
+P 1 Gate Threshold 0 100
+P 2 Mic Mix Level 0 100
+P 3 Hiss Mix Level 0 100
+P 4 Voice Character 200Hz 0 100
+P 5 Voice Character 320Hz 0 100
+P 6 Voice Character 500Hz 0 100
+P 7 Voice Character 800Hz 0 100
+P 8 Voice Character 1kHz 0 100
+P 9 Voice Character 1.8kHz 0 100
+P 10 Voice Character 2.7kHz 0 100
+P 11 Voice Character 4.4kHz 0 100
+P 50 Total Level 0 100
+EXT Character Hold(0-2) | Mic Mix Level | Total Level | Bypass
+NOTE vocoder band centres per address table: 200 320 500 800 1k 1.8k 2.7k 4.4k
+ALG 193 Multi 1 | code 7 | bits o=Reverb p=Delay q=Chorus r=EQ
+P 5 EQ:High Level 0 48
+P 6 EQ:Mid Frequency 0 14
+P 7 EQ:Mid Level 0 48
+P 8 EQ:Low Level 0 48
+P 9 EQ:Total Level 0 48
+P 10 Cho:LFO Waveform 0 1
+P 11 Cho:Pre Delay 0 125
+P 12 Cho:Rate 1 100
+P 13 Cho:Depth 0 100
+P 14 Cho:Mix Level 0 100
+P 15 Cho:Cross Mix 0 100
+P 16 Cho:Direct Level 0 100
+=MULTI_DR
+P 50 Total Level 0 100
+EXT EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | Cho:on/off | Cho:Rate | Cho:Depth | Cho:Mix Level | Cho:Cross Mix | Dly:on/off | Dly:Feedback | Dly:Mix Level | Rev:on/off | Rev:Reverb Time | Rev:Reverb Level | Total Level | Bypass
+# MULTI_DR (shared by Multi 1-5): PAIR 29 Dly:Delay Time 1-1600, P31 Dly:Feedback 0-120, P32 Dly:HF Damp Freq 0-7, P33 Dly:HF Damp Level 0-4, P34 Dly:Mix 0-100, P35 Dly:Direct 0-100,
+#   PAIR 36 Rev:Reverb Time 1-247 (printed 0-247), PAIR 38 Rev:Pre Delay 0-140, P40 LPF 0-14, P41 HPF 0-15, P42 HF Damp Freq 0-7, P43 HF Damp Level 0-4, P45 Rev:Reverb Level 0-100, P46 Rev:Direct 0-100
+ALG 194 Multi 2 | code 8 | bits o=Reverb p=Delay q=Pitch r=EQ
+P 5 EQ:High Level 0 48
+P 6 EQ:Mid Frequency 0 14
+P 7 EQ:Mid Level 0 48
+P 8 EQ:Low Level 0 48
+P 9 EQ:Total Level 0 48
+P 10 PS1:Shift Mode 0 1
+P 11 PS1:Chromatic 0 48
+P 12 PS1:Fine 0 100
+P 13 PS1:Mix Level 0 100
+P 14 PS1:Pan 0 100
+P 15 PS2:Shift Mode 0 1
+P 16 PS2:Chromatic 0 48
+P 17 PS2:Fine 0 100
+P 18 PS2:Mix Level 0 100
+P 19 PS2:Pan 0 100
+P 20 PS:Direct Level 0 100
+=MULTI_DR
+P 50 Total Level 0 100
+EXT EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | PS:on/off | PS1:Fine* | PS1:Mix Level | PS2:Fine* | PS2:Mix Level | Dly:on/off | Dly:Feedback | Dly:Mix Level | Rev:on/off | Rev:Reverb Time | Rev:Reverb Level | Total Level | Bypass
+ALG 195 Multi 3 | code 6 | bits o=Reverb p=Delay q=Flanger r=EQ
+P 5 EQ:High Level 0 48
+P 6 EQ:Mid Frequency 0 14
+P 7 EQ:Mid Level 0 48
+P 8 EQ:Low Level 0 48
+P 9 EQ:Total Level 0 48
+P 10 FL:Rate 1 100
+P 11 FL:Depth 0 100
+P 12 FL:Manual 0 100
+P 13 FL:Resonance Mode 0 1
+P 14 FL:Resonance 0 100
+P 15 FL:Modulation Phase 0 36
+P 16 FL:Mix Level 0 100
+=MULTI_DR
+P 50 Total Level 0 100
+EXT EQ:on/off | EQ:High Level | EQ:Mid Level | EQ:Low Level | EQ:Total Level | FL:on/off | FL:Rate | FL:Depth | FL:Manual | FL:Resonance | Dly:on/off | Dly:Feedback | Dly:Mix Level | Rev:on/off | Rev:Reverb Time | Rev:Reverb Level | Total Level | Bypass
+ALG 196 Multi 4 | code 9 | bits n=Reverb o=Pan p=Chorus q=Delay r=Phaser
+P 6 Ph:Rate 1 100
+P 7 Ph:Depth 0 100
+P 8 Ph:Manual 0 100
+P 9 Ph:Resonance 0 100
+P 11 Cho:Pre Delay 0 125
+P 12 Cho:Rate 1 100
+P 13 Cho:Depth 0 100
+P 14 Cho:Mix Level 0 100
+P 15 Cho:Direct Level 0 100
+P 17 Pan:Rate 1 100
+P 18 Pan:Depth 0 100
+=MULTI_DR
+P 50 Total Level 0 100
+EXT Ph:on/off | Ph:Rate | Ph:Depth | Dly:on/off | Dly:Feedback | Dly:Mix Level | Cho:on/off | Cho:Rate | Cho:Depth | Cho:Mix Level | Pan:on/off | Pan:Rate | Pan:Depth | Rev:on/off | Rev:Reverb Time | Rev:Reverb Level | Total Level | Bypass
+ALG 197 Multi 5 | code 35 | bits p=Reverb q=Delay r=Vibrato
+P 5 Vib:Rate 1 100
+P 6 Vib:Depth 0 100
+P 7 Vib:Rise Time 1 100
+P 8 Vib:Fall Time 1 100
+P 9 Vib:Pan:Mode 0 1
+P 10 Vib:Pan:Waveform 0 1
+P 11 Vib:Pan:Depth 0 100
+=MULTI_DR
+P 50 Total Level 0 100
+EXT Vib:on/off | Vib:Rate | Vib:Depth | Vib:Pan:Depth | Dly:on/off | Dly:Feedback | Dly:Mix Level | Rev:on/off | Rev:Reverb Time | Rev:Reverb Level | Total Level | Bypass
+ALG 198 Mod Delay/Reverb | code 38 | bits n=Reverb EQ o=Reverb p=Delay EQ q=Delay Modulation r=Delay
+P 6 Dly:EQ:High Level 0 48
+P 7 Dly:EQ:Mid Frequency 0 14
+P 8 Dly:EQ:Mid Level 0 48
+P 9 Dly:EQ:Low Level 0 48
+P 10 Dly:EQ:Total Level 0 48
+P 11 Rev:EQ:High Level 0 48
+P 12 Rev:EQ:Mid Frequency 0 14
+P 13 Rev:EQ:Mid Level 0 48
+P 14 Rev:EQ:Low Level 0 48
+P 15 Rev:EQ:Total Level 0 48
+P 16 Dly:Mod:LFO Waveform 0 1
+P 17 Dly:Mod:Rate 1 100
+P 18 Dly:Mod:Depth 0 100
+P 28 Dly:Input Select 0 2
+PAIR 29 Dly:Delay Time 1 1600
+P 31 Dly:Feedback 0 120
+P 32 Dly:HF Damp Frequency 0 7
+P 33 Dly:HF Damp Level 0 4
+P 34 Dly:Mix Level 0 100
+P 35 Rev:Input Select 0 2
+PAIR 36 Rev:Reverb Time 1 247
+PAIR 38 Rev:Pre Delay 0 140
+P 40 Rev:Filter LPF 0 14
+P 41 Rev:Filter HPF 0 15
+P 42 Rev:HF Damp Frequency 0 7
+P 43 Rev:HF Damp Level 0 4
+P 45 Rev:Reverb Level 0 100
+P 46 Dly:Cross Mix 0 100
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Dly:on/off | Dly:Feedback | Dly:Mix Level | Mod:on/off | Mod:Rate | Mod:Depth | dEQ:on/off | dEQ:Total Level | Rev:on/off | Rev:Reverb Time | Rev:Reverb Level | rEQ:on/off | rEQ:Total Level | Total Level | Bypass
+ALG 199 Reverb/Reverb/Delay | code 37 | bits p=Delay q=Reverb 2 r=Reverb 1
+P 5 Rev1:Input Select 0 2
+PAIR 6 Rev1:Reverb Time 1 247
+PAIR 8 Rev1:Pre Delay 0 140
+P 10 Rev1:Filter LPF 0 14
+P 11 Rev1:Filter HPF 0 15
+P 12 Rev1:HF Damp Frequency 0 7
+P 13 Rev1:HF Damp Level 0 4
+P 14 Rev1:Mix Level 0 100
+P 28 Dly:Input Select 0 2
+PAIR 29 Dly:Delay Time 1 620
+P 31 Dly:Feedback 0 120
+P 32 Dly:HF Damp Frequency 0 7
+P 33 Dly:HF Damp Level 0 4
+P 34 Dly:Mix Level 0 100
+P 35 Rev2:Input Select 0 2
+PAIR 36 Rev2:Reverb Time 1 247
+PAIR 38 Rev2:Pre Delay 0 140
+P 40 Rev2:Filter LPF 0 14
+P 41 Rev2:Filter HPF 0 15
+P 42 Rev2:HF Damp Frequency 0 7
+P 43 Rev2:HF Damp Level 0 4
+P 45 Rev2:Mix Level 0 100
+P 49 Direct Level 0 100
+P 50 Total Level 0 100
+EXT Rev1:on/off | Rev1:Reverb Time | Rev1:Mix Level | Rev2:on/off | Rev2:Reverb Time | Rev2:Mix Level | Dly:on/off | Dly:Feedback | Dly:Mix Level | Total Level | Bypass
+# Table 40 ext source: 0 Control SW, 1 Pitch Bender, 2 Channel Aftertouch, 3 Note Number, 4 Velocity, 5-36 CC#0-31, 37-93 CC#64-120
+# Ext Control on/off byte 46H 0000_efghB: e=Ctl4 f=Ctl3 g=Ctl2 h=Ctl1. Per control: Source, Target, Min MSB, Min LSB, Max MSB, Max LSB (47H..5FH)
+# Block bits 12H 0e00_0jkB, 13H 0lmn_opqrB (e = bypass)

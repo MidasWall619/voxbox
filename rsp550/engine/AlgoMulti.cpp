@@ -223,8 +223,8 @@ public:
         addPct ("fl.depth", "Depth", g, 60);
         addPct ("fl.manual", "Manual", g, 40);
         addChoice ("fl.resmode", "Resonance Mode", g, { "Mixed", "Unmixed" });
-        add ({ "fl.res", "Resonance", g, -100, 100, 40, fmt::signedPct });
-        add ({ "fl.phase", "Modulation Phase", g, -180, 180, 90, [] (int v) { return std::to_string (v) + "deg"; } });
+        add ({ "fl.res", "Resonance", g, 0, 100, 70, [] (int v) { return std::to_string (v * 2 - 100) + "%"; } });
+        add ({ "fl.phase", "Modulation Phase", g, 0, 36, 27, [] (int v) { return std::to_string (v * 10 - 180) + "deg"; } });
         addPct ("fl.mix", "Mix Level", g, 70);
         addDelayStage ("dly", 1600); addReverbStage ("rev");
         addLevels (false);
@@ -239,8 +239,8 @@ protected:
         depth = pct (get ("fl.depth"));
         manualMs = 0.25f * std::pow (2.0f, pct (get ("fl.manual")) * 5.0f);
         unmixed = get ("fl.resmode") == 1;
-        res = static_cast<float> (get ("fl.res")) * 0.009f;
-        phaseOff = static_cast<float> (get ("fl.phase")) / 360.0f;
+        res = static_cast<float> (get ("fl.res") * 2 - 100) * 0.009f;
+        phaseOff = static_cast<float> (get ("fl.phase") * 10 - 180) / 360.0f;
         mix = pct (get ("fl.mix"));
         applyDelayStage (dly, "dly"); applyReverbStage (rev, "rev"); total = pct (get ("total"));
     }
@@ -281,10 +281,8 @@ public:
         addPct ("ph.depth", "Depth", g, 60);
         addPct ("ph.manual", "Manual", g, 40);
         addPct ("ph.res", "Resonance", g, 30);
-        addPct ("ph.mix", "Mix Level", g, 100);
-        addPct ("ph.direct", "Direct Level", g, 100);
         addDelayStage ("dly", 1600);
-        addChorusStage ("cho", false, false, false);
+        addChorusStage ("cho", false, false, true);
         addSwitch ("pan.on", "Panning", "Panning", 1);
         addPct ("pan.rate", "Rate", "Panning", 30, 1, 100);
         addPct ("pan.depth", "Depth", "Panning", 60);
@@ -300,7 +298,7 @@ protected:
         phDepth = pct (get ("ph.depth")) * 5.0f;
         phManual = 60.0f * std::pow (2.0f, pct (get ("ph.manual")) * 6.0f);
         phRes = pct (get ("ph.res")) * 0.85f;
-        phMix = pct (get ("ph.mix")); phDirect = pct (get ("ph.direct"));
+        phMix = 1.0f; phDirect = 1.0f; // fixed on the unit (no Mix/Direct parameters)
         for (auto& p : ph) p.stages = 8;
         applyDelayStage (dly, "dly"); applyChorusStage (cho, "cho");
         panOn = get ("pan.on") != 0; panLfo.setHz (rateToHz (get ("pan.rate"), 0.05f, 8.0f)); panDepth = pct (get ("pan.depth"));

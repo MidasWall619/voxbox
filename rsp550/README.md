@@ -15,6 +15,9 @@ This folder is self-contained. VoxBox (the rest of this repository) is not touch
 - Bottom: four performance faders, one per Control Assign slot. Pick the MIDI source, the target
   parameter and the range (bottom value above top value reverses it). They are also host-automatable.
 - Host automation: "Slot 01-64" follow the current algorithm's parameters in panel order.
+- SYSEX menu: load and save `.syx` files, request all 160 programs from a real unit over MIDI out,
+  or send the current program to the unit. Dumps the unit sends on its own are picked up from MIDI in.
+  Every fader stores the same integer the unit stores, so programs move between the two unchanged.
 - The engine always runs at 48 kHz like the unit; other host rates are resampled around it.
 
 ## Building
@@ -31,12 +34,14 @@ JUCE 8 is downloaded automatically (or pass -DJUCE_PATH=...). Linux needs the pa
 - `engine/`  plain C++20 DSP, no JUCE: algorithms, parameter tables, presets, program memory
 - `plugin/`  JUCE processor, fader-panel editor, 48 kHz rate adapter
 - `tests/`   engine test (every algorithm and program)
-- `tools/`   offline renderer
+- `tools/`   offline renderer; `gen_sysex_map.py` builds `engine/SysexMap.cpp`
+- `docs/sysex-address-map.txt`  the Owner's Manual address tables (pp. 50-66), transcribed
 
 ## Known gaps
 
 - Factory program parameter values are not in the manuals; programs start from algorithm defaults
-  until a SysEx dump from a real unit is imported.
+  until a SysEx dump from a real unit is imported (SYSEX > Request all programs, or load a .syx).
 - Some curves (LFO rate laws, reverb time scale, HF damping steps) are estimates to be measured
   against the hardware.
-- SysEx import/export and an original-style front panel view are not built yet.
+- Step curves between documented end points (gate times, crossover steps) are estimates.
+- An original-style front panel view is not built yet.

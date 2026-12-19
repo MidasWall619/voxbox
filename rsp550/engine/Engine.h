@@ -16,7 +16,8 @@ struct ControlAssign
 {
     CtlSource source = CtlSource::Off;
     int cc = 1;            // 0..31 or 64..120 when source == CC
-    int target = -1;       // parameter index in the program's algorithm
+    int target = -1;       // parameter index in the program's algorithm, or kTargetBypass
+    static constexpr int kTargetBypass = -2;
     int min = 0, max = 0;
     SwitchMode mode = SwitchMode::OffOn;
 };
@@ -39,6 +40,9 @@ public:
 
     // ---- Programs ----
     Program& program (int number) { return memory[static_cast<size_t> (std::clamp (number, 1, kPrograms) - 1)]; }
+    const Program& program (int number) const { return memory[static_cast<size_t> (std::clamp (number, 1, kPrograms) - 1)]; }
+    // Replace the edit buffer (e.g. a program received over SysEx) and hear it.
+    void loadEditBuffer (const Program& p) { edit = p; toggles = {}; loadProgramIntoAlgorithm (edit); }
     int currentProgram() const { return current; }
     void selectProgram (int number);
     void storeCurrent (int number);                 // write the edit buffer to 1..160

@@ -89,7 +89,7 @@ public:
         static const int chrom[4] = { 4, 7, 12, -12 };
         static const int pan[4] = { 15, 85, 35, 65 };
         for (int i = 0; i < 4; ++i)
-            addShifter ("ps" + std::to_string (i + 1), "Pitch Shifter " + std::to_string (i + 1), chrom[i], true, false, true, pan[i]);
+            addShifter ("ps" + std::to_string (i + 1), "Pitch Shifter " + std::to_string (i + 1), chrom[i], true, i == 3, true, pan[i]); // only PS4 has Feedback
         addLevels();
     }
     void reset() override { for (auto& v : vo) for (auto& c : v.core) c.reset(); }
@@ -107,7 +107,8 @@ protected:
             float ol = 0, orr = 0;
             for (auto& v : vo)
             {
-                const float y = v.core[0].process (mono, v.pre);
+                const float y = v.core[0].process (mono + v.fb * v.last[0], v.pre);
+                v.last[0] = y;
                 if (! v.on) continue;
                 ol += v.mix * v.gl * y; orr += v.mix * v.gr * y;
             }
@@ -123,18 +124,22 @@ private:
 class BandPitch : public PitchBase
 {
 public:
-    BandPitch() : PitchBase (185, "2 Band Pitch Shifter", "Pitch Shifter x 2")
+    // Two shifters per band (Lo1, Lo2 on the low band; Hi1, Hi2 on the high band),
+    // as in the Owner's Manual address table 25.
+    BandPitch() : PitchBase (185, "2 Band Pitch Shifter", "Pitch Shifter x 4")
     {
-        addShifter ("lo", "Low Band", -12, false, false, true, 30);
-        addShifter ("hi", "High Band", 12, false, false, true, 70);
-        add ({ "xover", "Crossover Freq", "Crossover", 0, 10, 4, fmt::xover });
+        addShifter ("lo1", "Low 1", -12, false, false, true, 20);
+        addShifter ("lo2", "Low 2", -24, false, false, true, 40);
+        addShifter ("hi1", "High 1", 12, false, false, true, 60);
+        addShifter ("hi2", "High 2", 7, false, false, true, 80);
+        add ({ "xover", "Crossover Freq", "Crossover", 0, 8, 4, fmt::xover });
         addLevels();
     }
     void reset() override { for (auto& v : vo) for (auto& c : v.core) c.reset(); }
 protected:
     void update() override
     {
-        applyShifter (vo[0], "lo"); applyShifter (vo[1], "hi");
+        applyShifter (vo[0], "lo1"); applyShifter (vo[1], "lo2"); applyShifter (vo[2], "hi1"); applyShifter (vo[3], "hi2");
         x.set (tables::crossoverHz (get ("xover")));
         direct = pct (get ("direct")); total = pct (get ("total"));
     }
@@ -143,16 +148,18 @@ protected:
         for (int s = 0; s < n; ++s)
         {
             float lo, hi; x.process (0.5f * (l[s] + r[s]), lo, hi);
-            const float yl = vo[0].core[0].process (lo, vo[0].pre), yh = vo[1].core[0].process (hi, vo[1].pre);
             float ol = 0, orr = 0;
-            if (vo[0].on) { ol += vo[0].mix * vo[0].gl * yl; orr += vo[0].mix * vo[0].gr * yl; }
-            if (vo[1].on) { ol += vo[1].mix * vo[1].gl * yh; orr += vo[1].mix * vo[1].gr * yh; }
+            for (int i = 0; i < 4; ++i)
+            {
+                const float y = vo[i].core[0].process (i < 2 ? lo : hi, vo[i].pre);
+                if (vo[i].on) { ol += vo[i].mix * vo[i].gl * y; orr += vo[i].mix * vo[i].gr * y; }
+            }
             l[s] = (direct * l[s] + ol) * total;
             r[s] = (direct * r[s] + orr) * total;
         }
     }
 private:
-    Voice vo[2]; Crossover x; float direct = 1, total = 1;
+    Voice vo[4]; Crossover x; float direct = 1, total = 1;
 };
 
 std::unique_ptr<Algorithm> makePitchAlgorithm (int n)

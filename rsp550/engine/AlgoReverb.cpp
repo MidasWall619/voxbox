@@ -6,6 +6,7 @@
 namespace rsp {
 
 namespace {
+int juce_round (float v) { return static_cast<int> (std::lround (v)); }
 std::string msOrS (int v) { char b[16]; if (v >= 1000) std::snprintf (b, sizeof b, "%.2fs", v / 1000.0); else std::snprintf (b, sizeof b, "%dms", v); return b; }
 } // namespace
 
@@ -23,9 +24,10 @@ public:
         {
             addSwitch ("gate.on", "Gate", "Gate", 0);
             addPct ("gate.thr", "Threshold Level", "Gate", 30, 1, 100);
-            add ({ "gate.hold", "Hold Time", "Gate", 100, 7500, 400, msOrS });
-            add ({ "gate.att", "Attack Time", "Gate", 10, 1200, 20, msOrS });
-            add ({ "gate.rel", "Release Time", "Gate", 10, 7500, 200, msOrS });
+            // Stored as the unit's step indices (Owner's Manual address tables).
+            add ({ "gate.hold", "Hold Time", "Gate", 0, 127, 50, [] (int v) { return msOrS (juce_round (tables::gateHoldMs (v))); } });
+            add ({ "gate.att", "Attack Time", "Gate", 1, 78, 3, [] (int v) { return msOrS (juce_round (tables::gateAttackMs (v))); } });
+            add ({ "gate.rel", "Release Time", "Gate", 1, 121, 40, [] (int v) { return msOrS (juce_round (tables::gateReleaseMs (v))); } });
             addPct ("gate.left", "Leftover Level", "Gate", 0);
         }
         addEq();
@@ -43,7 +45,8 @@ protected:
         if (hasGate)
         {
             gate.on = get ("gate.on") != 0;
-            gate.set (get ("gate.thr"), get ("gate.hold") * 0.001f, get ("gate.att") * 0.001f, get ("gate.rel") * 0.001f, get ("gate.left"));
+            gate.set (get ("gate.thr"), tables::gateHoldMs (get ("gate.hold")) * 0.001f, tables::gateAttackMs (get ("gate.att")) * 0.001f,
+                      tables::gateReleaseMs (get ("gate.rel")) * 0.001f, get ("gate.left"));
         }
         applyEq (eq);
         direct = pct (get ("direct")); total = pct (get ("total"));

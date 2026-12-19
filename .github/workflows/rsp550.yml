@@ -30,10 +30,16 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ninja-build xvfb libgtk-3-dev libasound2-dev libjack-jackd2-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libfreetype-dev libfontconfig1-dev
       - name: Configure
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Engine test (all 39 algorithms, 199 programs)
+      - name: Engine test (all 39 algorithms, 199 programs, SysEx round trip)
         run: |
-          cmake --build build --config Release --target enginetest rsprender --parallel 4
+          cmake --build build --config Release --target enginetest rsprender paramdump --parallel 4
           exe=$(find build -type f \( -name enginetest -o -name enginetest.exe \) | head -1); "$exe"
+      - name: SysEx map matches the engine and the manual's address tables
+        if: runner.os == 'Linux'
+        run: |
+          dump=$(find build -type f -name paramdump | head -1); "$dump" > /tmp/params.txt
+          python3 tools/gen_sysex_map.py docs/sysex-address-map.txt /tmp/params.txt engine/SysexMap.cpp
+          git diff --exit-code -- engine/SysexMap.cpp
       - name: Build the app and plug-in
         run: cmake --build build --config Release --target RSP550_VST3 RSP550_Standalone ${{ runner.os == 'macOS' && 'RSP550_AU' || '' }} --parallel 4
       - name: Validate the plug-in (pluginval, strictness 5)

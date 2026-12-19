@@ -35,6 +35,7 @@ RSP550Processor::RSP550Processor()
     apvts.addParameterListener ("input", this);
     for (int i = 0; i < 4; ++i) apvts.addParameterListener (ctlId (i), this);
     for (int i = 0; i < kSlots; ++i) apvts.addParameterListener (slotId (i), this);
+    sysexIn.reserve (1 << 16);
     syncSlotsToHost();
 }
 
@@ -68,6 +69,13 @@ void RSP550Processor::handleMidi (const juce::MidiMessage& m)
         engine.controlEvent (CtlSource::NoteNumber, 0, m.getNoteNumber() / 127.0f, m.getNoteNumber());
         engine.controlEvent (CtlSource::Velocity, 0, m.getVelocity() / 127.0f);
     }
+    else if (m.isSysEx())
+    {
+        const juce::SpinLock::ScopedLockType sl (sysexLock);
+        if (sysexIn.size() + static_cast<size_t> (m.getRawDataSize()) <= sysexIn.capacity())
+            sysexIn.insert (sysexIn.end(), m.getRawData(), m.getRawData() + m.getRawDataSize());
+        triggerAsyncUpdate();
+    }
     else if (m.isProgramChange())
     {
         pendingProgram = programChangeMap[static_cast<size_t> (m.getProgramChangeNumber() & 127)];
@@ -88,6 +96,19 @@ void RSP550Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
             if (auto bpm = pos->getBpm()) engine.setHostTempo (*bpm);
 
     for (const auto meta : midi) handleMidi (meta.getMessage());
+    midi.clear();
+    {
+        // SysEx out, at least 20 ms between packets as the unit requires.
+        const juce::SpinLock::ScopedTryLockType ol (sysexLock);
+        samplesUntilNextSysex -= n;
+        if (ol.isLocked() && ! sysexOut.empty() && samplesUntilNextSysex <= 0)
+        {
+            const auto& m = sysexOut.front();
+            midi.addEvent (m.data(), static_cast<int> (m.size()), 0);
+            sysexOut.pop_front();
+            samplesUntilNextSysex = static_cast<int> (getSampleRate() * 0.025);
+        }
+    }
 
     float* l = buffer.getWritePointer (0);
     float* r = buffer.getWritePointer (1);
@@ -118,6 +139,80 @@ void RSP550Processor::handleAsyncUpdate()
 {
     const int p = pendingProgram.exchange (0);
     if (p > 0 && p != engine.currentProgram()) selectProgram (p);
+
+    std::vector<uint8_t> bytes;
+    { const juce::SpinLock::ScopedLockType sl (sysexLock); bytes.swap (sysexIn); sysexIn.reserve (1 << 16); }
+    if (! bytes.empty())
+    {
+        juce::String summary;
+        applyReceived (receiver.feedStream (bytes.data(), bytes.size()), summary);
+        if (summary.isNotEmpty()) sysexStatus = summary;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// SysEx
+void RSP550Processor::applyReceived (const std::vector<sysex::Receiver::Result>& got, juce::String& summary)
+{
+    if (got.empty()) return;
+    int stored = 0; bool edit = false;
+    {
+        const juce::SpinLock::ScopedLockType sl (lock);
+        for (const auto& r : got)
+        {
+            if (r.number == 0) { engine.loadEditBuffer (r.program); edit = true; }
+            else if (r.number >= 1 && r.number <= 160) { engine.program (r.number) = r.program; ++stored; }
+        }
+        if (! edit && stored > 0 && engine.currentProgram() <= 160) engine.selectProgram (engine.currentProgram()); // hear the new data
+    }
+    summary = "Received " + juce::String (stored) + " program" + (stored == 1 ? "" : "s") + (edit ? " + edit buffer" : "");
+    syncSlotsToHost();
+    updateHostDisplay (ChangeDetails().withProgramChanged (true));
+    if (onProgramChanged) onProgramChanged();
+}
+
+juce::String RSP550Processor::importSyx (const juce::File& f)
+{
+    juce::MemoryBlock mb;
+    if (! f.loadFileAsData (mb)) return "Could not read " + f.getFileName();
+    sysex::Receiver rx;
+    const auto got = rx.feedStream (static_cast<const uint8_t*> (mb.getData()), mb.getSize());
+    juce::String summary;
+    applyReceived (got, summary);
+    if (got.empty()) summary = "No RSP-550 programs found in " + f.getFileName();
+    if (rx.badChecksums) summary << " (" << rx.badChecksums << " bad checksums skipped)";
+    sysexStatus = summary;
+    return summary;
+}
+
+bool RSP550Processor::exportBank (const juce::File& f)
+{
+    sysex::Bytes b;
+    { const juce::SpinLock::ScopedLockType sl (lock); b = sysex::exportBank (engine, deviceId, &engine.editBuffer()); }
+    return f.replaceWithData (b.data(), b.size());
+}
+
+bool RSP550Processor::exportEditBuffer (const juce::File& f)
+{
+    sysex::Bytes b;
+    { const juce::SpinLock::ScopedLockType sl (lock); b = sysex::programMessage (deviceId, 0, engine.editBuffer()); }
+    return f.replaceWithData (b.data(), b.size());
+}
+
+void RSP550Processor::requestDumpFromUnit()
+{
+    const juce::SpinLock::ScopedLockType sl (sysexLock);
+    for (auto& m : sysex::requestAll (deviceId)) sysexOut.push_back (std::move (m));
+    sysexStatus = "Requested programs 1-160 from the unit (Device ID " + juce::String (deviceId + 1) + ")";
+}
+
+void RSP550Processor::sendEditBufferToUnit()
+{
+    sysex::Bytes b;
+    { const juce::SpinLock::ScopedLockType sl (lock); b = sysex::programMessage (deviceId, 0, engine.editBuffer()); }
+    const juce::SpinLock::ScopedLockType sl (sysexLock);
+    sysexOut.push_back (std::move (b));
+    sysexStatus = "Sent the current program to the unit's edit buffer";
 }
 
 void RSP550Processor::syncSlotsToHost()
@@ -266,6 +361,7 @@ void RSP550Processor::getStateInformation (juce::MemoryBlock& dest)
         const juce::SpinLock::ScopedLockType sl (lock);
         root.setAttribute ("current", engine.currentProgram());
         root.setAttribute ("bypassMode", static_cast<int> (engine.bypassMode));
+        root.setAttribute ("deviceId", deviceId);
         root.addChildElement (programToXml (engine.editBuffer(), "edit"));
         auto* mem = root.createNewChildElement ("memory");
         for (int n = 1; n <= 160; ++n) { auto* x = programToXml (engine.program (n), "program"); x->setAttribute ("number", n); mem->addChildElement (x); }
@@ -288,6 +384,7 @@ void RSP550Processor::setStateInformation (const void* data, int size)
                 if (n >= 1 && n <= 160) programFromXml (*x, engine.program (n));
             }
         engine.bypassMode = static_cast<BypassMode> (xml->getIntAttribute ("bypassMode"));
+        deviceId = juce::jlimit (0, 15, xml->getIntAttribute ("deviceId", 0));
         engine.selectProgram (xml->getIntAttribute ("current", 1));
         if (auto* e = xml->getChildByName ("edit"))
         {

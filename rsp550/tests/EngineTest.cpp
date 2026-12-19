@@ -1,6 +1,7 @@
 // Engine self-test: every algorithm and every program must run, stay finite
 // and bounded, make sound, and survive random parameter settings.
 #include "../engine/Engine.h"
+#include "../engine/Sysex.h"
 #include <cstdio>
 #include <random>
 
@@ -93,6 +94,63 @@ int main()
     std::fill (l.begin(), l.end(), 0.5f);
     e.process (l.data(), r.data(), 512);
     if (l[100] != 0.5f) fail ("Circuit Bypass changes the signal");
+
+
+    // ---- SysEx: every algorithm's program block survives encode -> DT1 -> receive -> decode.
+    {
+        std::uniform_int_distribution<int> any (0, 1 << 20);
+        for (int n = 161; n <= 199; ++n)
+        {
+            const auto* m = sysex::mapForNumber (n);
+            if (! m) { fail ("no SysEx map for " + std::to_string (n)); continue; }
+            auto a = createAlgorithm (n);
+            for (int trial = 0; trial < 20; ++trial)
+            {
+                Program p; p.algorithm = n; p.name = "Test " + std::to_string (n);
+                for (const auto& d : a->params()) p.values.push_back (d.min + any (rng) % (d.max - d.min + 1));
+                for (const char* u : m->unmapped) { const int i = a->indexOf (u); if (n != 175) p.values[static_cast<size_t> (i)] = a->params()[static_cast<size_t> (i)].def; }
+                // One Control Assign on a mapped, non-switch target.
+                if (n != 175 && ! m->ext.empty())
+                    for (const char* t : m->ext)
+                    {
+                        const std::string e = t;
+                        if (e[0] == '@') continue;
+                        const int ti = a->indexOf (e);
+                        const auto& d = a->params()[static_cast<size_t> (ti)];
+                        if (d.isSwitch) continue;
+                        auto& c = p.controls[0];
+                        c.source = CtlSource::CC; c.cc = 74; c.target = ti; c.min = d.max; c.max = d.min; // reversed range
+                        break;
+                    }
+                const auto msg = sysex::programMessage (0x10, 1 + trial, p);
+                sysex::Receiver rx;
+                // Deliver it split in two packets to exercise reassembly.
+                const auto blk = sysex::encodeProgram (p);
+                const auto m1 = sysex::makeDT1 (0x10, sysex::programAddress (1 + trial), blk.data(), 40);
+                const auto m2 = sysex::makeDT1 (0x10, sysex::programAddress (1 + trial) + 40, blk.data() + 40, blk.size() - 40);
+                auto r1 = rx.feed (m1.data(), m1.size());
+                auto r2 = rx.feed (m2.data(), m2.size());
+                if (! r1.empty() || r2.size() != 1) { fail ("SysEx reassembly " + std::to_string (n)); break; }
+                const Program& q = r2[0].program;
+                if (q.algorithm != n || q.name != p.name) { fail ("SysEx header " + std::to_string (n)); break; }
+                bool same = q.values == p.values;
+                const auto& c0 = p.controls[0]; const auto& d0 = q.controls[0];
+                if (c0.source != CtlSource::Off && (d0.source != c0.source || d0.cc != c0.cc || d0.target != c0.target || d0.min != c0.min || d0.max != c0.max)) same = false;
+                if (! same) { fail ("SysEx round trip " + std::to_string (n)); break; }
+                if (msg.size() != 8 + sysex::kBlockSize + 2) { fail ("DT1 size"); break; }
+            }
+        }
+        // Whole bank through a .syx stream.
+        Engine e;
+        const auto bank = sysex::exportBank (e, 0, &e.editBuffer());
+        sysex::Receiver rx;
+        const auto got = rx.feedStream (bank.data(), bank.size());
+        if (got.size() != 161 || rx.badChecksums) fail ("bank export/import: " + std::to_string (got.size()) + " programs");
+        else
+            for (const auto& g : got)
+                if (g.number >= 1 && e.program (g.number).values != g.program.values) { fail ("bank program " + std::to_string (g.number)); break; }
+        std::printf ("SysEx: 39 algorithm maps round-trip, bank of %zu messages OK\n", got.size());
+    }
 
     std::printf (failures ? "\n%d FAILURES\n" : "\nAll engine tests passed.\n", failures);
     return failures ? 1 : 0;

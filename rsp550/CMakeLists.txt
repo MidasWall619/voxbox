@@ -22,6 +22,10 @@ add_executable(enginetest tests/EngineTest.cpp)
 target_link_libraries(enginetest PRIVATE rsp_engine)
 
 # Offline renderer: renders a WAV through any program for listening and comparison.
+# Parameter table dump, input for tools/gen_sysex_map.py (regenerates engine/SysexMap.cpp).
+add_executable(paramdump tests/ParamDump.cpp)
+target_link_libraries(paramdump PRIVATE rsp_engine)
+
 add_executable(rsprender tools/Render.cpp)
 target_link_libraries(rsprender PRIVATE rsp_engine)
 
@@ -52,7 +56,7 @@ juce_add_plugin(RSP550
   FORMATS ${FORMATS}
   IS_SYNTH FALSE
   NEEDS_MIDI_INPUT TRUE
-  NEEDS_MIDI_OUTPUT FALSE
+  NEEDS_MIDI_OUTPUT TRUE
   VST3_CATEGORIES Fx Reverb Delay Modulation
   AU_MAIN_TYPE kAudioUnitType_MusicEffect)
 

@@ -82,6 +82,18 @@ void Engine::setParam (int index, int value)
 void Engine::applyControl (int slot, float v, int note)
 {
     const auto& ca = edit.controls[static_cast<size_t> (slot)];
+    if (ca.target == ControlAssign::kTargetBypass)
+    {
+        bool on = v > 0.5f;
+        if (ca.mode == SwitchMode::OnOff) on = ! on;
+        if (ca.mode == SwitchMode::Toggle)
+        {
+            if (v > 0.5f) toggles[static_cast<size_t> (slot)] = ! toggles[static_cast<size_t> (slot)];
+            on = toggles[static_cast<size_t> (slot)];
+        }
+        bypass = on;
+        return;
+    }
     if (ca.target < 0 || ca.target >= static_cast<int> (algo->params().size())) return;
     const auto& def = algo->params()[static_cast<size_t> (ca.target)];
     int value;
