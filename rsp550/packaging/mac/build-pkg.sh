@@ -11,9 +11,19 @@ ditto "$R/Standalone/RSP-550.app" "$W/app/RSP-550.app"
 for b in "$W/vst3/RSP-550.vst3" "$W/au/RSP-550.component" "$W/app/RSP-550.app"; do codesign --force --deep -s - "$b"; done
 
 component() { # name root install-location
-  pkgbuild --analyze --root "$2" "$W/$1.plist"
-  # Install where we say, even if a copy exists elsewhere on the disk.
-  /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$W/$1.plist"
+  local bundle; bundle=$(basename "$2"/*)
+  # Our own component list: install exactly where we say, even if a copy exists elsewhere on the disk.
+  cat > "$W/$1.plist" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><array><dict>
+  <key>BundleHasStrictIdentifier</key><false/>
+  <key>BundleIsRelocatable</key><false/>
+  <key>BundleIsVersionChecked</key><false/>
+  <key>BundleOverwriteAction</key><string>upgrade</string>
+  <key>RootRelativeBundlePath</key><string>$bundle</string>
+</dict></array></plist>
+PL
   pkgbuild --root "$2" --component-plist "$W/$1.plist" --identifier "com.rsp550project.rsp550.$1" --version "$VER" \
            --install-location "$3" "$W/pkgs/$1.pkg"
 }
